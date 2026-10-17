@@ -63,7 +63,7 @@ def main():
     ap.add_argument("--ba", default="ERCO")
     ap.add_argument("--year", type=int, default=2024)
     ap.add_argument("--raw-dir", help="folder that already holds EIA930_BALANCE_<year>_<half>.csv files")
-    ap.add_argument("--sims", type=int, default=200)
+    ap.add_argument("--sims", type=int, default=1000)
     a = ap.parse_args()
     daily = load(a.ba, a.year, a.raw_dir)
     out = ROOT / "reports"

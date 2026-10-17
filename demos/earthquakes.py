@@ -1,6 +1,6 @@
 """Demo: days between magnitude 6.5+ earthquakes, 2005-2024 (USGS). Writes reports/earthquake_gaps.md.
 
-  PYTHONPATH=src python demos/earthquakes.py [--sims 200]
+  PYTHONPATH=src python demos/earthquakes.py [--sims 1000]
 """
 import argparse
 import json
@@ -32,7 +32,7 @@ def load():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sims", type=int, default=200)
+    ap.add_argument("--sims", type=int, default=1000)
     a = ap.parse_args()
     (ROOT / "reports").mkdir(exist_ok=True)
     r = analyze(load(), kind="positive", sims=a.sims, figure_path=ROOT / "reports" / "earthquake_gaps.png")

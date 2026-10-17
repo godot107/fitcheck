@@ -44,20 +44,28 @@
       2.1258717835877774
     ],
     "bootstrap_bca": [
-      1.3801368973078043,
-      2.134594785889668
+      1.3863013698630138,
+      2.1577042938152773
     ],
     "poisson_exact": [
       1.601759400773632,
       1.8747694528357888
     ],
     "profile_likelihood_negative_binomial": [
-      1.3402557915188937,
-      2.2889848608095433
+      1.340255791519107,
+      2.288984860809027
     ],
     "block_bootstrap": [
-      1.153150684931507,
-      2.4084931506849316
+      0.9714299768868294,
+      2.4970631737981024
+    ],
+    "batch_means": [
+      0.7374684167451736,
+      2.731024733939758
+    ],
+    "t_newey_west": [
+      0.879772157153647,
+      2.5887209935312847
     ],
     "t_ar1_adjusted": [
       1.0706497125666536,
@@ -68,86 +76,124 @@
     "models": [
       "negative_binomial"
     ],
-    "sims": 200,
+    "sims": 1000,
     "results": {
       "t": {
-        "coverage": 0.795,
+        "coverage": 0.603,
+        "mc_se": 0.01547226550961429,
         "worst_model": "negative_binomial",
-        "median_width": 0.9040815566009244,
+        "median_width": 0.8700450132617318,
         "failures": 0
       },
       "bootstrap_bca": {
-        "coverage": 0.805,
+        "coverage": 0.597,
+        "mc_se": 0.01551099609954177,
         "worst_model": "negative_binomial",
-        "median_width": 0.9141245036557931,
+        "median_width": 0.8811317705528688,
         "failures": 0
       },
       "poisson_exact": {
-        "coverage": 0.325,
+        "coverage": 0.232,
+        "mc_se": 0.013348258313353095,
         "worst_model": "negative_binomial",
-        "median_width": 0.27183391307960314,
+        "median_width": 0.26957422422983535,
         "failures": 0
       },
       "profile_likelihood_negative_binomial": {
-        "coverage": 0.835,
+        "coverage": 0.608,
+        "mc_se": 0.015438134602341048,
         "worst_model": "negative_binomial",
-        "median_width": 0.9382409792552201,
+        "median_width": 0.9147454160759212,
         "failures": 0
       },
       "block_bootstrap": {
-        "coverage": 0.945,
+        "coverage": 0.857,
+        "mc_se": 0.011070275515993268,
         "worst_model": "negative_binomial",
-        "median_width": 1.168767123287671,
+        "median_width": 1.6198737690419123,
+        "failures": 0
+      },
+      "batch_means": {
+        "coverage": 0.889,
+        "mc_se": 0.00993373041711924,
+        "worst_model": "negative_binomial",
+        "median_width": 1.9458893739480794,
+        "failures": 0
+      },
+      "t_newey_west": {
+        "coverage": 0.851,
+        "mc_se": 0.011260506205317771,
+        "worst_model": "negative_binomial",
+        "median_width": 1.6141015159269076,
         "failures": 0
       },
       "t_ar1_adjusted": {
-        "coverage": 0.95,
+        "coverage": 0.809,
+        "mc_se": 0.012430567163247216,
         "worst_model": "negative_binomial",
-        "median_width": 1.2558884512531616,
+        "median_width": 1.397193274945713,
         "failures": 0
       }
     },
     "per_model": {
       "negative_binomial": {
         "t": {
-          "coverage": 0.795,
-          "median_width": 0.9040815566009244,
+          "coverage": 0.603,
+          "mc_se": 0.01547226550961429,
+          "median_width": 0.8700450132617318,
           "failures": 0
         },
         "bootstrap_bca": {
-          "coverage": 0.805,
-          "median_width": 0.9141245036557931,
+          "coverage": 0.597,
+          "mc_se": 0.01551099609954177,
+          "median_width": 0.8811317705528688,
           "failures": 0
         },
         "poisson_exact": {
-          "coverage": 0.325,
-          "median_width": 0.27183391307960314,
+          "coverage": 0.232,
+          "mc_se": 0.013348258313353095,
+          "median_width": 0.26957422422983535,
           "failures": 0
         },
         "profile_likelihood_negative_binomial": {
-          "coverage": 0.835,
-          "median_width": 0.9382409792552201,
+          "coverage": 0.608,
+          "mc_se": 0.015438134602341048,
+          "median_width": 0.9147454160759212,
           "failures": 0
         },
         "block_bootstrap": {
-          "coverage": 0.945,
-          "median_width": 1.168767123287671,
+          "coverage": 0.857,
+          "mc_se": 0.011070275515993268,
+          "median_width": 1.6198737690419123,
+          "failures": 0
+        },
+        "batch_means": {
+          "coverage": 0.889,
+          "mc_se": 0.00993373041711924,
+          "median_width": 1.9458893739480794,
+          "failures": 0
+        },
+        "t_newey_west": {
+          "coverage": 0.851,
+          "mc_se": 0.011260506205317771,
+          "median_width": 1.6141015159269076,
           "failures": 0
         },
         "t_ar1_adjusted": {
-          "coverage": 0.95,
-          "median_width": 1.2558884512531616,
+          "coverage": 0.809,
+          "mc_se": 0.012430567163247216,
+          "median_width": 1.397193274945713,
           "failures": 0
         }
       }
     }
   },
   "recommended": {
-    "interval": "block_bootstrap",
+    "interval": "batch_means",
     "range": [
-      1.153150684931507,
-      2.4084931506849316
+      0.7374684167451736,
+      2.731024733939758
     ],
-    "keeps_promise": true
+    "keeps_promise": false
   }
 }

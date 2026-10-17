@@ -31,14 +31,14 @@ The best fit is a **gamma** distribution, far ahead of the exponential that "com
 would produce, because aftershocks cluster.
 
 The clustering also means **neighbouring gaps are correlated**: a short gap tends to follow a short gap. The 919
-gaps carry about as much information as 614 independent ones. When fitcheck simulates data with that same
-clustering, the usual intervals catch the true average only 88-89% of the time. An interval that allows for the
-correlation catches it 95.5% of the time, so the honest answer is **7.2 to 8.6 days**, about 15% wider. The full
+gaps carry at most the information of 614 independent ones. When fitcheck simulates data with the same pattern of
+correlation, the usual intervals catch the true average only 87% of the time. A block-bootstrap interval (it resamples
+runs of neighbouring gaps) catches it 93.6% of the time, so the honest answer is **7.2 to 8.7 days**, about 25% wider. The full
 report is [`reports/earthquake_gaps.md`](reports/earthquake_gaps.md).
 
 On a small, skewed sample (100 values) the picture changes. The classic t interval catches the true
-average only 82.5% of the time and the bootstrap 89%. The profile-likelihood interval, which uses the fitted
-shape, catches it 94.5% of the time, so it is the one recommended.
+average only 82% of the time and the bootstrap 87%. The profile-likelihood interval, which uses the fitted
+shape, catches it 95.5% of the time, so it is the one recommended.
 
 ## Example: is the Texas grid operator's demand forecast biased?
 
@@ -46,12 +46,14 @@ ERCOT publishes a day-ahead forecast of electricity demand, and EIA-930 records 
 every hour. For 2024, summed by day:
 
 - **Average error: the forecast runs 0.45% high.** Days in a row share weather, so their errors are correlated:
-  365 days carry about as much information as 144 independent ones. Simulated with that correlation, the standard
-  t interval catches the true average only 80% of the time. The dependence-adjusted interval holds 94.5% and says
-  **+0.11% to +0.79%**: a small but real over-forecast, with honest error bars 55% wider than the naive ones.
+  365 days carry at most the information of 144 independent ones. Simulated with that pattern of correlation, the
+  standard t interval catches the true average only 79% of the time. The block-bootstrap interval holds 94.6% and says
+  **+0.12% to +0.77%**: a small but real over-forecast, with honest error bars about 50% wider than the naive ones.
 - **Hours per day the forecast misses by more than 5%: 1.7 on average, in bursts.** A Poisson model (rare,
-  independent misses) fits terribly: its "exact" interval catches the truth 32.5% of the time. The negative binomial
-  fits, and the block bootstrap (which resamples runs of neighbouring days) gives **1.2 to 2.4 hours a day**.
+  independent misses) fits terribly: its "exact" interval catches the truth 23% of the time. The misses also have
+  *long memory*: bad stretches last weeks, not days. Even intervals built for correlated data top out at 89%, so
+  fitcheck says plainly that **no interval keeps its promise here**. The closest, 0.7 to 2.7 hours a day, comes with
+  a warning. One year of such persistent data can't pin the average down any better.
 
 Reports: [`reports/energy_erco_2024_error_pct.md`](reports/energy_erco_2024_error_pct.md),
 [`reports/energy_erco_2024_miss_hours.md`](reports/energy_erco_2024_miss_hours.md).
@@ -67,6 +69,6 @@ fitcheck data.csv --column wait_minutes --out reports/wait.md
 ## Limits
 
 - The self-check assumes one of the well-fitting shapes is right. When values are in time order it checks for
-  correlation between neighbours and, if found, simulates it as simple one-step (AR(1)-like) dependence. Longer-range
-  patterns (seasonality, trends) are not modelled. Use `--unordered` when row order means nothing.
+  correlation between neighbours and, if found, simulates the data's own autocorrelation pattern up to about n/10
+  lags (so weekly echoes and slow decay are included). Trends and cycles longer than that are not modelled. Use `--unordered` when row order means nothing.
 - It covers sampling noise only. It can't tell you if the data were collected badly.

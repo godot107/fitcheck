@@ -3,14 +3,19 @@ assumes independence: each new value carries less new information than it seems 
 
 - `check`: Ljung-Box test on the autocorrelations of rank-normal scores (so skew and outliers don't drive
   it), plus the lag-1 autocorrelation and the AR(1) effective sample size n (1 - rho) / (1 + rho).
-- `simulate_like`: draws with the fitted marginal distribution *and* the observed lag-1 dependence
-  (Gaussian copula with an AR(1) latent series), used by the self-check when the data are dependent.
-- `block_bootstrap` and `t_ar1`: candidate intervals that allow for dependence.
+- `latent_cholesky` + `simulate_with_corr`: draws with the fitted marginal distribution *and* the data's own
+  autocorrelation up to `max_lag(n)` lags (Gaussian copula; the latent correlations are the normal-score
+  autocorrelations, Tukey-Hanning tapered so noisy far lags fade out). This reproduces weekly echoes and slow
+  decay, which an AR(1) model misses: on ERCOT's big-miss hours AR(1) implies a 2.9x long-run variance
+  inflation, the data about 5x. `simulate_like` (AR(1)) is kept for teaching examples and tests.
+- Intervals that allow for dependence: `block_bootstrap` (block-bootstrap SE with a t multiplier),
+  `batch_means`, `t_hac` (Newey-West long-run variance) and `t_ar1`. The self-check decides among them.
 """
 import numpy as np
 from scipy import stats
 
 ALPHA = 0.01
+DISCRETE_FAMILIES = {"poisson", "negative_binomial", "bernoulli"}
 
 
 def normal_scores(x):
@@ -44,6 +49,54 @@ def check(x, alpha=ALPHA):
             "dependent": bool(p < alpha)}
 
 
+def max_lag(n):
+    """Lag window for the simulation and the HAC interval: about n/10, at least 1, at most 30."""
+    return int(np.clip(n // 10, 1, 30))
+
+
+def _cholesky(r, n):
+    from scipy.linalg import toeplitz
+
+    K = len(r)
+    taper = 0.5 * (1 + np.cos(np.pi * np.arange(1, K + 1) / (K + 1)))
+    col = np.zeros(n)
+    col[0] = 1.0
+    col[1:K + 1] = np.clip(r * taper, -0.99, 0.99)
+    c = toeplitz(col)
+    w, v = np.linalg.eigh(c)
+    if w.min() < 1e-8:  # clip to the nearest positive-definite correlation matrix
+        c = (v * np.clip(w, 1e-8, None)) @ v.T
+        d = np.sqrt(np.diag(c))
+        c = c / np.outer(d, d)
+    return np.linalg.cholesky(c)
+
+
+def latent_cholesky(x, fit=None, rng=None, rounds=3, sims=200):
+    """Cholesky factor of the tapered normal-score autocorrelation matrix (n x n), made positive definite.
+
+    For discrete fits (counts with many ties) the copula flattens correlation, so the latent correlations are
+    calibrated lag by lag until simulated data reproduce the observed normal-score autocorrelation.
+    """
+    n, K = len(x), max_lag(len(x))
+    target = acf(normal_scores(x), K)
+    latent = target.copy()
+    chol = _cholesky(latent, n)
+    if fit is None or fit.family not in DISCRETE_FAMILIES:
+        return chol
+    rng = rng or np.random.default_rng(0)
+    for _ in range(rounds):
+        got = np.mean([acf(normal_scores(simulate_with_corr(fit, chol, rng)), K) for _ in range(sims)], axis=0)
+        ratio = np.where(np.abs(got) > 0.02, target / np.where(got == 0, 1, got), 1.0)
+        latent = np.clip(latent * np.clip(ratio, 0.5, 2.0), -0.99, 0.99)
+        chol = _cholesky(latent, n)
+    return chol
+
+
+def simulate_with_corr(fit, chol, rng):
+    z = chol @ rng.standard_normal(chol.shape[0])
+    return fit.dist.ppf(np.clip(stats.norm.cdf(z), 1e-12, 1 - 1e-12))
+
+
 def simulate_like(fit, n, phi, rng):
     """Marginal = the fitted distribution; dependence = latent Gaussian AR(1) with coefficient phi."""
     phi = float(np.clip(phi, -0.95, 0.95))
@@ -64,19 +117,42 @@ def block_length(n, rho):
 
 
 def block_bootstrap(rho):
-    """Circular block bootstrap of the mean: resample runs of neighbours so clusters stay together."""
+    """Circular block bootstrap standard error of the mean, with a t multiplier on (blocks - 1) degrees of freedom.
+
+    Block length is twice the AR(1) Politis-White rule. A percentile block bootstrap undercovered at every block
+    length tried (88-93%); the SE + t form with longer blocks reached 93-94% at about the same width.
+    """
     def interval(x, level=0.95, rng=None):
         rng = rng or np.random.default_rng()
         x = np.asarray(x, float)
         n = len(x)
-        L = block_length(n, rho)
+        L = int(np.clip(2 * block_length(n, rho), 1, max(1, n // 4)))
         k = int(np.ceil(n / L))
-        starts = rng.integers(0, n, (999, k))
-        idx = (starts[:, :, None] + np.arange(L)) % n
-        means = x[idx.reshape(999, -1)[:, :n]].mean(axis=1)
-        a = (1 - level) / 2
-        return tuple(np.quantile(means, [a, 1 - a]))
+        idx = (rng.integers(0, n, (999, k))[:, :, None] + np.arange(L)) % n
+        se = x[idx.reshape(999, -1)[:, :n]].mean(axis=1).std(ddof=1)
+        h = stats.t.ppf(0.5 + level / 2, max(n // L - 1, 1)) * se
+        return (x.mean() - h, x.mean() + h)
     return interval
+
+
+def batch_means(x, level=0.95, rng=None, batches=10):
+    """Split the series into consecutive batches; t interval on the batch averages (simulation-output analysis)."""
+    m = np.array([c.mean() for c in np.array_split(np.asarray(x, float), batches)])
+    h = stats.t.ppf(0.5 + level / 2, batches - 1) * m.std(ddof=1) / np.sqrt(batches)
+    return (float(np.mean(x)) - h, float(np.mean(x)) + h)
+
+
+def t_hac(x, level=0.95, rng=None):
+    """t interval with a Newey-West (Bartlett-weighted) long-run variance over max_lag(n) lags."""
+    x = np.asarray(x, float)
+    n, K = len(x), max_lag(len(x))
+    d = x - x.mean()
+    g0 = d @ d / n
+    lrv = g0 + 2 * sum((1 - k / (K + 1)) * (d[:-k] @ d[k:] / n) for k in range(1, K + 1))
+    lrv = max(lrv, g0 / n)  # guard against a non-positive estimate
+    df = max(n * g0 / lrv - 1, 1)
+    h = stats.t.ppf(0.5 + level / 2, df) * np.sqrt(lrv / n)
+    return (x.mean() - h, x.mean() + h)
 
 
 def t_ar1(x, level=0.95, rng=None):

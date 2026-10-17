@@ -37,7 +37,7 @@ ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
 rng = np.random.default_rng(0)
 
 def coverage_table(r):
-    return pd.DataFrame({k: {"coverage": v["coverage"], "typical width": v["median_width"]}
+    return pd.DataFrame({k: {"coverage": v["coverage"], "± (simulation noise)": v["mc_se"], "typical width": v["median_width"]}
                          for k, v in r["self_check"]["results"].items()}).T.round(3)"""),
 
     md("""## 1. Small, skewed data: the classic interval quietly fails
@@ -45,9 +45,9 @@ def coverage_table(r):
 100 values from a very skewed (lognormal) distribution, like incomes or insurance claims. The usual t interval
 assumes the average is roughly bell-shaped, which takes far more than 100 values here."""),
     code("""x = rng.lognormal(0, 1.5, 100)
-r = analyze(x, sims=150, seed=0)
+r = analyze(x, seed=0)
 pd.DataFrame(r["fits"]).drop(columns="params").round(1)"""),
-    md("""The self-check simulates 150 datasets from each well-fitting shape and grades each interval by its **worst**
+    md("""The self-check simulates 1,000 datasets from each well-fitting shape and grades each interval by its **worst**
 coverage. The profile-likelihood interval uses the fitted shape (lesson 5 of stats-lab) and is the only one near 95%."""),
     code("coverage_table(r), r['recommended']"),
 
@@ -56,7 +56,7 @@ coverage. The profile-likelihood interval uses the fitted shape (lesson 5 of sta
 1 conversion in 50 visitors. The Wald formula p̂ ± 1.96·√(p̂(1−p̂)/n) is in most textbooks. At rates this low it
 catches the truth only about 60% of the time."""),
     code("""y = np.zeros(50, int); y[0] = 1
-r = analyze(y, sims=400, seed=1)
+r = analyze(y, seed=1)
 coverage_table(r), r['recommended']"""),
     md("""The likelihood-ratio (profile) interval matches Clopper-Pearson's coverage but is narrower, so it wins."""),
 
@@ -69,7 +69,7 @@ lag-1 correlation of 0.6:"""),
 from fitcheck.families import fit_all
 base = next(f for f in fit_all(rng.gamma(2, 3, 2000), "positive") if f.family == "gamma")
 x = dependence.simulate_like(base, 200, 0.6, rng)
-r = analyze(x, sims=100, seed=2)
+r = analyze(x, seed=2)
 r["dependence"]"""),
     code("coverage_table(r), r['recommended']"),
 
@@ -97,8 +97,9 @@ Daily demand-forecast error, in % of actual demand."""),
     code("""en = json.loads((ROOT / "reports/energy_erco_2024_error_pct.json").read_text())
 display(Image(filename=str(ROOT / "reports/energy_erco_2024_error_pct.png")))
 en["sample_mean"], en["dependence"]["effective_n_ar1"], coverage_table(en), en["recommended"]"""),
-    md("""The forecast runs about 0.45% high, and the honest interval (+0.11% to +0.79%) still excludes zero. Hours per day
-with a miss over 5% are a count, and far more bursty than a Poisson model allows:"""),
+    md("""The forecast runs about 0.45% high, and the honest interval (+0.12% to +0.77%) still excludes zero. Hours per day
+with a miss over 5% are a count, far more bursty than a Poisson model allows, and with long memory: no interval
+keeps its promise, and the report says so."""),
     code("""mh = json.loads((ROOT / "reports/energy_erco_2024_miss_hours.json").read_text())
 pd.DataFrame(mh["fits"]).drop(columns="params").round(1), coverage_table(mh), mh["recommended"]"""),
 

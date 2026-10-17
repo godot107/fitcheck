@@ -9,7 +9,7 @@ from .intervals import candidates
 from .selfcheck import plausible_models, recommend, robust_check
 
 
-def analyze(x, kind=None, level=0.95, sims=200, seed=0, ordered=True, figure_path=None):
+def analyze(x, kind=None, level=0.95, sims=1000, seed=0, ordered=True, figure_path=None, n_jobs=None):
     """ordered=True means rows are in a meaningful (e.g. time) order, so dependence can be checked."""
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
@@ -28,10 +28,13 @@ def analyze(x, kind=None, level=0.95, sims=200, seed=0, ordered=True, figure_pat
     if dep["dependent"]:
         rho = dep["lag1_autocorrelation"]
         intervals["block_bootstrap"] = dependence.block_bootstrap(rho)
+        intervals["batch_means"] = dependence.batch_means
+        intervals["t_newey_west"] = dependence.t_hac
         intervals["t_ar1_adjusted"] = dependence.t_ar1
-        draw = lambda fit, n, rng: dependence.simulate_like(fit, n, rho, rng)
+        chol = dependence.latent_cholesky(x, best, rng)
+        draw = lambda fit, n, rng: dependence.simulate_with_corr(fit, chol, rng)
     on_data = {name: [float(v) for v in f(x, level, rng)] for name, f in intervals.items()}
-    check, per_model = robust_check(fits, len(x), intervals, level, sims, rng, draw)
+    check, per_model = robust_check(fits, len(x), intervals, level, sims, rng, draw, n_jobs)
     choice, keeps_promise = recommend(check, level)
     return {
         "n": int(len(x)), "kind": kind, "sample_mean": float(x.mean()),

@@ -136,3 +136,72 @@ def test_report_includes_fit_check_and_figure(tmp_path):
     r = analyze(x, sims=10, figure_path=tmp_path / "f.png")
     md = to_markdown(r)
     assert (tmp_path / "f.png").exists() and "Kolmogorov-Smirnov" in md and "![QQ plot" in md
+
+
+def test_fast_logliks_match_scipy():
+    from scipy import special
+
+    from fitcheck.profile import MEAN_PARAMETERIZED
+
+    rng = np.random.default_rng(13)
+    x, k, y = rng.gamma(2, 3, 50), rng.poisson(3, 50), (rng.random(50) < 0.3).astype(int)
+    m = 5.0
+    ref = {
+        "exponential": (x, [], stats.expon.logpdf(x, scale=m).sum()),
+        "gamma": (x, [np.log(1.7)], stats.gamma.logpdf(x, 1.7, scale=m / 1.7).sum()),
+        "weibull": (x, [np.log(1.3)], stats.weibull_min.logpdf(x, 1.3, scale=m / special.gamma(1 + 1 / 1.3)).sum()),
+        "lognormal": (x, [np.log(0.8)], stats.lognorm.logpdf(x, 0.8, scale=np.exp(np.log(m) - 0.32)).sum()),
+        "normal": (x, [np.log(2.0)], stats.norm.logpdf(x, m, 2.0).sum()),
+        "student_t": (x, [np.log(3.0), np.log(2.0)], stats.t.logpdf(x, 4.0, loc=m, scale=2.0).sum()),
+        "poisson": (k, [], stats.poisson.logpmf(k, m).sum()),
+        "negative_binomial": (k, [np.log(2.5)], stats.nbinom.logpmf(k, 2.5, 2.5 / (2.5 + m)).sum()),
+        "bernoulli": (y, [], stats.bernoulli.logpmf(y, 0.3).sum()),
+    }
+    for fam, (data, nu, expected) in ref.items():
+        mean = 0.3 if fam == "bernoulli" else m
+        assert MEAN_PARAMETERIZED[fam][0](np.asarray(data, float))(mean, nu) == pytest.approx(expected), fam
+
+
+def test_self_check_results_do_not_depend_on_worker_count():
+    x = np.random.default_rng(14).gamma(2, 3, 60)
+    a = analyze(x, sims=40, seed=5, n_jobs=1)["self_check"]["results"]
+    b = analyze(x, sims=40, seed=5, n_jobs=4)["self_check"]["results"]
+    assert a == b
+
+
+def test_empirical_acf_simulation_reproduces_weekly_echo_and_discrete_calibration():
+    from fitcheck import dependence
+
+    rng = np.random.default_rng(15)
+    n = 400
+    # latent series with a lag-1 and a lag-7 (weekly) correlation, mapped to a skewed marginal
+    e = rng.standard_normal(n + 7)
+    z = (e[7:] + 0.5 * e[6:-1] + 0.6 * e[:-7]) / np.sqrt(1 + 0.25 + 0.36)
+    x = stats.gamma(2, scale=3).ppf(stats.norm.cdf(z))
+    fit = next(f for f in fit_all(x, "positive") if f.family == "gamma")
+    chol = dependence.latent_cholesky(x, fit, rng)
+    sim = np.mean([dependence.acf(dependence.normal_scores(dependence.simulate_with_corr(fit, chol, rng)), 7)
+                   for _ in range(200)], axis=0)
+    data = dependence.acf(dependence.normal_scores(x), 7)
+    assert abs(sim[0] - data[0]) < 0.05 and abs(sim[6] - data[6]) < 0.06 and sim[6] > 0.15
+
+    k = stats.nbinom(0.5, 0.2).ppf(stats.norm.cdf(z)).astype(int)  # many zeros: copula flattens correlation
+    nb = next(f for f in fit_all(k, "count") if f.family == "negative_binomial")
+    chol = dependence.latent_cholesky(k, nb, rng)
+    sim = np.mean([dependence.acf(dependence.normal_scores(dependence.simulate_with_corr(nb, chol, rng)), 1)[0]
+                   for _ in range(200)])
+    assert abs(sim - dependence.acf(dependence.normal_scores(k), 1)[0]) < 0.05
+
+
+def test_dependence_aware_intervals_contain_mean_and_widen_with_correlation():
+    from fitcheck import dependence
+
+    rng = np.random.default_rng(16)
+    fit = next(f for f in fit_all(rng.normal(0, 1, 2000), "real") if f.family == "normal")
+    iid = fit.dist.rvs(size=300, random_state=rng)
+    dep = dependence.simulate_like(fit, 300, 0.7, rng)
+    for f in (dependence.batch_means, dependence.t_hac, dependence.block_bootstrap(0.7)):
+        lo, hi = f(dep, 0.95, rng)
+        assert lo < dep.mean() < hi
+    w = lambda f, x: np.subtract(*f(x, 0.95, rng)[::-1])
+    assert w(dependence.t_hac, dep) > 1.5 * w(dependence.t_hac, iid)

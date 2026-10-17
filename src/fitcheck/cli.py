@@ -1,4 +1,4 @@
-"""fitcheck data.csv --column col [--kind positive|real|count|binary] [--sims 200] [--unordered] [--out report.md]"""
+"""fitcheck data.csv --column col [--kind positive|real|count|binary] [--sims 1000] [--unordered] [--out report.md]"""
 import argparse
 import json
 from pathlib import Path
@@ -14,7 +14,7 @@ def main(argv=None):
     p.add_argument("csv")
     p.add_argument("--column", required=True)
     p.add_argument("--kind", choices=["positive", "real", "count", "binary"])
-    p.add_argument("--sims", type=int, default=200)
+    p.add_argument("--sims", type=int, default=1000)
     p.add_argument("--unordered", action="store_true", help="rows have no meaningful order: skip the dependence check")
     p.add_argument("--out", help="write the markdown report here (JSON goes next to it)")
     a = p.parse_args(argv)

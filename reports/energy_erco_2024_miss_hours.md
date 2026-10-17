@@ -15,21 +15,23 @@
 
 ## Are the values independent?
 
-**No.** Neighbouring values are correlated (lag-1 autocorrelation 0.49, Ljung-Box p = 3.1e-31). The 365 values carry roughly the information of 125 independent ones. The self-check below simulates data with the same dependence, and two dependence-aware intervals are added.
+**No.** Neighbouring values are correlated (lag-1 autocorrelation 0.49, Ljung-Box p = 3.1e-31). The 365 values carry roughly the information of 125 independent ones (judging by neighbours alone; slower patterns can lower this further). The self-check below simulates data with the same autocorrelation pattern, and four dependence-aware intervals are added.
 
 ## Does each 95% interval keep its promise for data like this?
 
-Simulated 200 datasets of size 365 from each plausible model (negative_binomial; AIC within 10 of the best), where the true mean is known, and counted how often each interval caught it. An interval is graded by its *worst* coverage, because we don't know which plausible model is true.
+Simulated 1000 datasets of size 365 from each plausible model (negative_binomial; AIC within 10 of the best), where the true mean is known, and counted how often each interval caught it. An interval is graded by its *worst* coverage, because we don't know which plausible model is true. The ± is the simulation's own noise (one standard error); an interval passes if its coverage is at least 93.5%.
 
 | interval | on your data | coverage if negative_binomial | typical width |
 |---|---|---|---|
-| t | 1.343 to 2.126 | 79.5% | 0.9041 |
-| bootstrap_bca | 1.38 to 2.135 | 80.5% | 0.9141 |
-| poisson_exact | 1.602 to 1.875 | 32.5% | 0.2718 |
-| profile_likelihood_negative_binomial | 1.34 to 2.289 | 83.5% | 0.9382 |
-| block_bootstrap | 1.153 to 2.408 | 94.5% | 1.169 |
-| t_ar1_adjusted | 1.071 to 2.398 | 95.0% | 1.256 |
+| t | 1.343 to 2.126 | 60.3% ± 1.5% | 0.87 |
+| bootstrap_bca | 1.386 to 2.158 | 59.7% ± 1.6% | 0.8811 |
+| poisson_exact | 1.602 to 1.875 | 23.2% ± 1.3% | 0.2696 |
+| profile_likelihood_negative_binomial | 1.34 to 2.289 | 60.8% ± 1.5% | 0.9147 |
+| block_bootstrap | 0.9714 to 2.497 | 85.7% ± 1.1% | 1.62 |
+| batch_means | 0.7375 to 2.731 | 88.9% ± 1.0% | 1.946 |
+| t_newey_west | 0.8798 to 2.589 | 85.1% ± 1.1% | 1.614 |
+| t_ar1_adjusted | 1.071 to 2.398 | 80.9% ± 1.2% | 1.397 |
 
-**Recommended:** `block_bootstrap`, 1.153 to 2.408: the narrowest interval that kept its 95% promise.
+**Recommended:** `batch_means`, 0.7375 to 2.731: **no interval kept its promise**; this is the closest. Treat it with caution.
 
-_Caveat: the self-check assumes one of the plausible families is right and that the dependence between neighbouring values is roughly first-order (AR(1)-like). It measures sampling noise only, not data-collection or modelling choices._
+_Caveat: the self-check assumes one of the plausible families is right and that the data's autocorrelation pattern up to about n/10 lags describes the dependence (trends and longer cycles are not modelled). It measures sampling noise only, not data-collection or modelling choices._

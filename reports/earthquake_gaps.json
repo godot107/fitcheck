@@ -66,12 +66,20 @@
       8.571975513167375
     ],
     "profile_likelihood_gamma": [
-      7.320711213222878,
-      8.639440075780213
+      7.320711213222638,
+      8.639440075780582
     ],
     "block_bootstrap": [
-      7.273571329666531,
-      8.625791336221184
+      7.22309589552223,
+      8.664314758066615
+    ],
+    "batch_means": [
+      7.02476394628679,
+      8.862646707302055
+    ],
+    "t_newey_west": [
+      7.220752563242787,
+      8.66665809034606
     ],
     "t_ar1_adjusted": [
       7.249431973047303,
@@ -82,74 +90,110 @@
     "models": [
       "gamma"
     ],
-    "sims": 200,
+    "sims": 1000,
     "results": {
       "t": {
-        "coverage": 0.945,
+        "coverage": 0.866,
+        "mc_se": 0.010772372069326236,
         "worst_model": "gamma",
-        "median_width": 1.31024337119409,
+        "median_width": 1.3066497359900584,
         "failures": 0
       },
       "bootstrap_bca": {
-        "coverage": 0.935,
+        "coverage": 0.869,
+        "mc_se": 0.010669536072388528,
         "worst_model": "gamma",
-        "median_width": 1.301213816454604,
+        "median_width": 1.297611140130785,
         "failures": 0
       },
       "profile_likelihood_gamma": {
-        "coverage": 0.935,
+        "coverage": 0.872,
+        "mc_se": 0.010564847372300274,
         "worst_model": "gamma",
-        "median_width": 1.317673524226442,
+        "median_width": 1.3128039341262845,
         "failures": 0
       },
       "block_bootstrap": {
-        "coverage": 0.96,
+        "coverage": 0.936,
+        "mc_se": 0.007739767438366605,
         "worst_model": "gamma",
-        "median_width": 1.4805754961801307,
+        "median_width": 1.6415807053672933,
+        "failures": 0
+      },
+      "batch_means": {
+        "coverage": 0.941,
+        "mc_se": 0.007451107300260817,
+        "worst_model": "gamma",
+        "median_width": 1.92039498775135,
+        "failures": 0
+      },
+      "t_newey_west": {
+        "coverage": 0.937,
+        "mc_se": 0.007683163410991592,
+        "worst_model": "gamma",
+        "median_width": 1.644137385449246,
         "failures": 0
       },
       "t_ar1_adjusted": {
-        "coverage": 0.96,
+        "coverage": 0.928,
+        "mc_se": 0.00817410545564467,
         "worst_model": "gamma",
-        "median_width": 1.5302699260357318,
+        "median_width": 1.5294175456561319,
         "failures": 0
       }
     },
     "per_model": {
       "gamma": {
         "t": {
-          "coverage": 0.945,
-          "median_width": 1.31024337119409,
+          "coverage": 0.866,
+          "mc_se": 0.010772372069326236,
+          "median_width": 1.3066497359900584,
           "failures": 0
         },
         "bootstrap_bca": {
-          "coverage": 0.935,
-          "median_width": 1.301213816454604,
+          "coverage": 0.869,
+          "mc_se": 0.010669536072388528,
+          "median_width": 1.297611140130785,
           "failures": 0
         },
         "profile_likelihood_gamma": {
-          "coverage": 0.935,
-          "median_width": 1.317673524226442,
+          "coverage": 0.872,
+          "mc_se": 0.010564847372300274,
+          "median_width": 1.3128039341262845,
           "failures": 0
         },
         "block_bootstrap": {
-          "coverage": 0.96,
-          "median_width": 1.4805754961801307,
+          "coverage": 0.936,
+          "mc_se": 0.007739767438366605,
+          "median_width": 1.6415807053672933,
+          "failures": 0
+        },
+        "batch_means": {
+          "coverage": 0.941,
+          "mc_se": 0.007451107300260817,
+          "median_width": 1.92039498775135,
+          "failures": 0
+        },
+        "t_newey_west": {
+          "coverage": 0.937,
+          "mc_se": 0.007683163410991592,
+          "median_width": 1.644137385449246,
           "failures": 0
         },
         "t_ar1_adjusted": {
-          "coverage": 0.96,
-          "median_width": 1.5302699260357318,
+          "coverage": 0.928,
+          "mc_se": 0.00817410545564467,
+          "median_width": 1.5294175456561319,
           "failures": 0
         }
       }
     }
   },
   "recommended": {
-    "interval": "bootstrap_bca",
+    "interval": "block_bootstrap",
     "range": [
-      7.340107662184513,
-      8.571975513167375
+      7.22309589552223,
+      8.664314758066615
     ],
     "keeps_promise": true
   }

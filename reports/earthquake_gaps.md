@@ -17,20 +17,22 @@
 
 ## Are the values independent?
 
-**No.** Neighbouring values are correlated (lag-1 autocorrelation 0.20, Ljung-Box p = 7.4e-10). The 919 values carry roughly the information of 614 independent ones. The self-check below simulates data with the same dependence, and two dependence-aware intervals are added.
+**No.** Neighbouring values are correlated (lag-1 autocorrelation 0.20, Ljung-Box p = 7.4e-10). The 919 values carry roughly the information of 614 independent ones (judging by neighbours alone; slower patterns can lower this further). The self-check below simulates data with the same autocorrelation pattern, and four dependence-aware intervals are added.
 
 ## Does each 95% interval keep its promise for data like this?
 
-Simulated 200 datasets of size 919 from each plausible model (gamma; AIC within 10 of the best), where the true mean is known, and counted how often each interval caught it. An interval is graded by its *worst* coverage, because we don't know which plausible model is true.
+Simulated 1000 datasets of size 919 from each plausible model (gamma; AIC within 10 of the best), where the true mean is known, and counted how often each interval caught it. An interval is graded by its *worst* coverage, because we don't know which plausible model is true. The ± is the simulation's own noise (one standard error); an interval passes if its coverage is at least 93.5%.
 
 | interval | on your data | coverage if gamma | typical width |
 |---|---|---|---|
-| t | 7.341 to 8.547 | 94.5% | 1.31 |
-| bootstrap_bca | 7.34 to 8.572 | 93.5% | 1.301 |
-| profile_likelihood_gamma | 7.321 to 8.639 | 93.5% | 1.318 |
-| block_bootstrap | 7.274 to 8.626 | 96.0% | 1.481 |
-| t_ar1_adjusted | 7.249 to 8.638 | 96.0% | 1.53 |
+| t | 7.341 to 8.547 | 86.6% ± 1.1% | 1.307 |
+| bootstrap_bca | 7.34 to 8.572 | 86.9% ± 1.1% | 1.298 |
+| profile_likelihood_gamma | 7.321 to 8.639 | 87.2% ± 1.1% | 1.313 |
+| block_bootstrap | 7.223 to 8.664 | 93.6% ± 0.8% | 1.642 |
+| batch_means | 7.025 to 8.863 | 94.1% ± 0.7% | 1.92 |
+| t_newey_west | 7.221 to 8.667 | 93.7% ± 0.8% | 1.644 |
+| t_ar1_adjusted | 7.249 to 8.638 | 92.8% ± 0.8% | 1.529 |
 
-**Recommended:** `bootstrap_bca`, 7.34 to 8.572: the narrowest interval that kept its 95% promise.
+**Recommended:** `block_bootstrap`, 7.223 to 8.664: the narrowest interval that kept its 95% promise.
 
-_Caveat: the self-check assumes one of the plausible families is right and that the dependence between neighbouring values is roughly first-order (AR(1)-like). It measures sampling noise only, not data-collection or modelling choices._
+_Caveat: the self-check assumes one of the plausible families is right and that the data's autocorrelation pattern up to about n/10 lags describes the dependence (trends and longer cycles are not modelled). It measures sampling noise only, not data-collection or modelling choices._
