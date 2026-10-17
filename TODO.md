@@ -1,6 +1,6 @@
 # TODO
 
-Status 2026-10-17: items 1-5 and 7 done, dependence follow-ups done; 17 tests pass; PRIVATE godot107/fitcheck; Trello #105.
+Status 2026-10-17: items 1-5, 7 and 8 done, dependence follow-ups done; 17 tests pass; PRIVATE godot107/fitcheck; Trello #105.
 
 1. [x] Profile-likelihood interval for the family mean (replaced the parametric percentile bootstrap); self-check
        grades each interval by its worst coverage across all plausible families
@@ -14,4 +14,4 @@ Status 2026-10-17: items 1-5 and 7 done, dependence follow-ups done; 17 tests pa
 5. [x] Executed notebooks/walkthrough.ipynb + blog.md (general audience)
 6. [ ] Optional UI: small Dash app (upload CSV -> report), matching ab-lab's stack
 7. [x] Speed: sufficient-statistic logliks (18x on the profile interval); sims parallel in seeded chunks
-8. [ ] Decide public/private; remote + CI (pytest)
+8. [x] PRIVATE on GitHub for now; CI runs pytest on push (.github/workflows/tests.yml)
