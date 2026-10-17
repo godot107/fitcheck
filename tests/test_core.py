@@ -114,3 +114,25 @@ def test_dependent_data_add_dependence_aware_intervals_and_t_fails():
     assert r["dependence"]["dependent"] and {"block_bootstrap", "t_ar1_adjusted"} <= set(res)
     assert res["t"]["coverage"] < 0.85 and r["recommended"]["interval"] != "t"
     assert not analyze(dependence.simulate_like(fit, 200, 0.6, rng), sims=5, ordered=False)["dependence"]["tested"]
+
+
+def test_goodness_of_fit_flags_wrong_family_and_naive_ks_would_not():
+    from fitcheck import gof
+    from fitcheck.families import FAMILIES
+
+    rng = np.random.default_rng(11)
+    k = rng.negative_binomial(2, 0.2, 300)
+    pois = next(f for f in fit_all(k, "count") if f.family == "poisson")
+    assert gof.ks_test(k, pois, FAMILIES["count"]["poisson"], rng, n_boot=100)["poor_fit"]
+    x = rng.gamma(2, 3, 150)
+    gam = next(f for f in fit_all(x, "positive") if f.family == "gamma")
+    assert not gof.ks_test(x, gam, FAMILIES["positive"]["gamma"], rng, n_boot=100)["poor_fit"]
+
+
+def test_report_includes_fit_check_and_figure(tmp_path):
+    from fitcheck.report import to_markdown
+
+    x = np.random.default_rng(12).gamma(2, 3, 80)
+    r = analyze(x, sims=10, figure_path=tmp_path / "f.png")
+    md = to_markdown(r)
+    assert (tmp_path / "f.png").exists() and "Kolmogorov-Smirnov" in md and "![QQ plot" in md

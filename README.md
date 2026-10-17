@@ -9,7 +9,9 @@ rare-event data, the usual formulas can quietly deliver 65-85% instead. The comp
 
 1. **Fit:** it tries several distribution shapes (exponential, gamma, Weibull, lognormal; normal or t;
    Poisson or negative binomial; Bernoulli) using *maximum likelihood*, the standard way to fit, and
-   ranks them by AIC (a fit score that penalises extra parameters).
+   ranks them by AIC (a fit score that penalises extra parameters). Because the best of a bad bunch can still be
+   bad, it then tests whether the winner really fits and draws a QQ plot and a PIT histogram (pictures where a good
+   fit looks like a straight line and a flat bar chart).
 2. **Interval:** it computes several 95% intervals for the average: the classic t interval, a bootstrap
    (resampling) interval, a *profile-likelihood* interval built from the fitted model, and for percentages the Wald,
    Wilson and Clopper-Pearson intervals.

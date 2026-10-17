@@ -40,6 +40,13 @@
     }
   ],
   "best_family": "gamma",
+  "goodness_of_fit": {
+    "ks_distance": 0.039199105637921616,
+    "p_value": 0.024875621890547265,
+    "n_boot": 200,
+    "poor_fit": false
+  },
+  "figure": "/home/williemaize/workspace/projects/fitcheck/reports/earthquake_gaps.png",
   "dependence": {
     "tested": true,
     "lags": 10,
@@ -55,16 +62,16 @@
       8.546643521013943
     ],
     "bootstrap_bca": [
-      7.36556980579049,
-      8.598846810811374
+      7.340107662184513,
+      8.571975513167375
     ],
     "profile_likelihood_gamma": [
       7.320711213222878,
       8.639440075780213
     ],
     "block_bootstrap": [
-      7.292680149608446,
-      8.634758447538841
+      7.273571329666531,
+      8.625791336221184
     ],
     "t_ar1_adjusted": [
       7.249431973047303,
@@ -78,71 +85,71 @@
     "sims": 200,
     "results": {
       "t": {
-        "coverage": 0.88,
+        "coverage": 0.945,
         "worst_model": "gamma",
-        "median_width": 1.3183401965525965,
+        "median_width": 1.31024337119409,
         "failures": 0
       },
       "bootstrap_bca": {
-        "coverage": 0.875,
+        "coverage": 0.935,
         "worst_model": "gamma",
-        "median_width": 1.3014559899537987,
+        "median_width": 1.301213816454604,
         "failures": 0
       },
       "profile_likelihood_gamma": {
-        "coverage": 0.89,
+        "coverage": 0.935,
         "worst_model": "gamma",
-        "median_width": 1.3224615550742218,
+        "median_width": 1.317673524226442,
         "failures": 0
       },
       "block_bootstrap": {
-        "coverage": 0.93,
+        "coverage": 0.96,
         "worst_model": "gamma",
-        "median_width": 1.4695802296379696,
+        "median_width": 1.4805754961801307,
         "failures": 0
       },
       "t_ar1_adjusted": {
-        "coverage": 0.955,
+        "coverage": 0.96,
         "worst_model": "gamma",
-        "median_width": 1.5301863704562075,
+        "median_width": 1.5302699260357318,
         "failures": 0
       }
     },
     "per_model": {
       "gamma": {
         "t": {
-          "coverage": 0.88,
-          "median_width": 1.3183401965525965,
+          "coverage": 0.945,
+          "median_width": 1.31024337119409,
           "failures": 0
         },
         "bootstrap_bca": {
-          "coverage": 0.875,
-          "median_width": 1.3014559899537987,
+          "coverage": 0.935,
+          "median_width": 1.301213816454604,
           "failures": 0
         },
         "profile_likelihood_gamma": {
-          "coverage": 0.89,
-          "median_width": 1.3224615550742218,
+          "coverage": 0.935,
+          "median_width": 1.317673524226442,
           "failures": 0
         },
         "block_bootstrap": {
-          "coverage": 0.93,
-          "median_width": 1.4695802296379696,
+          "coverage": 0.96,
+          "median_width": 1.4805754961801307,
           "failures": 0
         },
         "t_ar1_adjusted": {
-          "coverage": 0.955,
-          "median_width": 1.5301863704562075,
+          "coverage": 0.96,
+          "median_width": 1.5302699260357318,
           "failures": 0
         }
       }
     }
   },
   "recommended": {
-    "interval": "t_ar1_adjusted",
+    "interval": "bootstrap_bca",
     "range": [
-      7.249431973047303,
-      8.637978680541543
+      7.340107662184513,
+      8.571975513167375
     ],
     "keeps_promise": true
   }

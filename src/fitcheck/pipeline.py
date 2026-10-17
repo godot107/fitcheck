@@ -1,14 +1,15 @@
 """analyze(x): fit -> intervals on your data -> self-check -> recommendation, as one JSON-able dict."""
 import numpy as np
 
-from . import dependence
+from . import dependence, gof
+from .families import FAMILIES
 
 from .families import fit_all, infer_kind
 from .intervals import candidates
-from .selfcheck import recommend, robust_check
+from .selfcheck import plausible_models, recommend, robust_check
 
 
-def analyze(x, kind=None, level=0.95, sims=200, seed=0, ordered=True):
+def analyze(x, kind=None, level=0.95, sims=200, seed=0, ordered=True, figure_path=None):
     """ordered=True means rows are in a meaningful (e.g. time) order, so dependence can be checked."""
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
@@ -19,6 +20,8 @@ def analyze(x, kind=None, level=0.95, sims=200, seed=0, ordered=True):
     fits = fit_all(x, kind)
     best = fits[0]
     intervals = candidates(kind, best.family)
+    fit_check = gof.ks_test(x, best, FAMILIES[kind][best.family], rng) if kind != "binary" else {"tested": False}
+    figure = gof.figure(x, plausible_models(fits), figure_path, rng) if figure_path and kind != "binary" else None
     dep = dependence.check(x) if ordered and kind != "binary" else {"tested": False, "dependent": False,
                                                                      "reason": "rows not ordered" if not ordered else "binary data"}
     draw = None
@@ -35,6 +38,8 @@ def analyze(x, kind=None, level=0.95, sims=200, seed=0, ordered=True):
         "fits": [{"family": f.family, "aic": f.aic, "delta_aic": f.aic - best.aic,
                   "params": {k: float(v) for k, v in f.params.items()}} for f in fits],
         "best_family": best.family,
+        "goodness_of_fit": fit_check,
+        "figure": figure,
         "dependence": dep,
         "intervals_on_your_data": on_data,
         "self_check": {"models": list(per_model), "sims": sims, "results": check, "per_model": per_model},

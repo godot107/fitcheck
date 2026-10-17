@@ -11,6 +11,10 @@
 | exponential | 5649.0 | 180.1 |
 | lognormal | 5836.0 | 367.1 |
 
+**Does the best one actually fit?** Kolmogorov-Smirnov distance 0.039, p = 0.025 (parametric bootstrap, 200 refits). No evidence of a poor fit. With dependent values this p-value is optimistic.
+
+![QQ plot and PIT histogram](earthquake_gaps.png)
+
 ## Are the values independent?
 
 **No.** Neighbouring values are correlated (lag-1 autocorrelation 0.20, Ljung-Box p = 7.4e-10). The 919 values carry roughly the information of 614 independent ones. The self-check below simulates data with the same dependence, and two dependence-aware intervals are added.
@@ -21,12 +25,12 @@ Simulated 200 datasets of size 919 from each plausible model (gamma; AIC within 
 
 | interval | on your data | coverage if gamma | typical width |
 |---|---|---|---|
-| t | 7.341 to 8.547 | 88.0% | 1.318 |
-| bootstrap_bca | 7.366 to 8.599 | 87.5% | 1.301 |
-| profile_likelihood_gamma | 7.321 to 8.639 | 89.0% | 1.322 |
-| block_bootstrap | 7.293 to 8.635 | 93.0% | 1.47 |
-| t_ar1_adjusted | 7.249 to 8.638 | 95.5% | 1.53 |
+| t | 7.341 to 8.547 | 94.5% | 1.31 |
+| bootstrap_bca | 7.34 to 8.572 | 93.5% | 1.301 |
+| profile_likelihood_gamma | 7.321 to 8.639 | 93.5% | 1.318 |
+| block_bootstrap | 7.274 to 8.626 | 96.0% | 1.481 |
+| t_ar1_adjusted | 7.249 to 8.638 | 96.0% | 1.53 |
 
-**Recommended:** `t_ar1_adjusted`, 7.249 to 8.638: the narrowest interval that kept its 95% promise.
+**Recommended:** `bootstrap_bca`, 7.34 to 8.572: the narrowest interval that kept its 95% promise.
 
 _Caveat: the self-check assumes one of the plausible families is right and that the dependence between neighbouring values is roughly first-order (AR(1)-like). It measures sampling noise only, not data-collection or modelling choices._

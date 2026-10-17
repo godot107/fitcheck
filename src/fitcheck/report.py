@@ -1,4 +1,5 @@
 """Plain-language markdown report from analyze()'s output."""
+from pathlib import Path
 
 
 def to_markdown(r, label="your data"):
@@ -8,6 +9,16 @@ def to_markdown(r, label="your data"):
              "## Which distribution fits best (maximum likelihood, lower AIC is better)", "",
              "| family | AIC | difference from best |", "|---|---|---|"]
     lines += [f"| {f['family']} | {f['aic']:.1f} | {f['delta_aic']:.1f} |" for f in r["fits"]]
+    g = r["goodness_of_fit"]
+    if g.get("ks_distance") is not None:
+        lines += ["", f"**Does the best one actually fit?** Kolmogorov-Smirnov distance {g['ks_distance']:.3f}, "
+                  f"p = {g['p_value']:.2g} (parametric bootstrap, {g['n_boot']} refits). "
+                  + ("**Poor fit: even the best family is clearly wrong**, so the model-based interval and the "
+                     "self-check below are less trustworthy. Treat the t/bootstrap results with extra caution too."
+                     if g["poor_fit"] else "No evidence of a poor fit.")
+                  + (" With dependent values this p-value is optimistic." if r["dependence"]["dependent"] else "")]
+    if r.get("figure"):
+        lines += ["", f"![QQ plot and PIT histogram]({Path(r['figure']).name})"]
     dep = r["dependence"]
     lines += ["", "## Are the values independent?", ""]
     if not dep["tested"]:

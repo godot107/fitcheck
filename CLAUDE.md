@@ -28,7 +28,11 @@ PYTHONPATH=src python demos/earthquakes.py      # USGS M6.5+ gaps -> reports/ear
 5. `dependence.py`: Ljung-Box on rank-normal scores (alpha 0.01; 1.3% false alarms on iid), lag-1 rho, AR(1) effective n.
    If dependent: add `block_bootstrap` (circular, Politis-White AR(1) block length) and `t_ar1_adjusted`, and the
    self-check draws via a Gaussian copula (fitted marginal + latent AR(1) with the observed rho). `--unordered` skips it.
-6. `pipeline.analyze()` returns one JSON-able dict; `report.to_markdown` renders the plain-language report; `cli.py`.
+6. `gof.py`: absolute fit check for the best family. KS distance of the (randomized, for counts) PIT from uniform, p-value
+   by parametric bootstrap with refits (200). Naive KS with fitted params is far too lenient: 0.3% vs 6% rejections at
+   0.05 on correctly specified gamma data. QQ (plausible families) + PIT histogram figure next to the report.
+7. `pipeline.analyze()` returns one JSON-able dict; `report.to_markdown` renders the plain-language report; `cli.py`
+   (`--out x.md` also writes x.json and x.png).
 
 ## Key decisions
 
@@ -41,4 +45,5 @@ PYTHONPATH=src python demos/earthquakes.py      # USGS M6.5+ gaps -> reports/ear
   skewed samples (88% vs profile 94.5% at lognormal sigma 1.5, n=100) and cost 200 refits per interval.
 - For rare binary events the profile (likelihood-ratio) interval matched Clopper-Pearson's 98.3% coverage at 1/50
   while being 20% narrower, so it can legitimately win the recommendation.
+- Earthquake gaps GOF: gamma KS p = 0.025 (not flagged at 0.01); QQ shows gamma's far tail heavier than observed.
 - Docs for a general audience; executed walkthrough notebook to come (TODO).

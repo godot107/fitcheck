@@ -18,7 +18,8 @@ def main(argv=None):
     p.add_argument("--unordered", action="store_true", help="rows have no meaningful order: skip the dependence check")
     p.add_argument("--out", help="write the markdown report here (JSON goes next to it)")
     a = p.parse_args(argv)
-    r = analyze(pd.read_csv(a.csv)[a.column].values, kind=a.kind, sims=a.sims, ordered=not a.unordered)
+    fig = Path(a.out).with_suffix(".png") if a.out else None
+    r = analyze(pd.read_csv(a.csv)[a.column].values, kind=a.kind, sims=a.sims, ordered=not a.unordered, figure_path=fig)
     md = to_markdown(r, f"{Path(a.csv).name}:{a.column}")
     if a.out:
         Path(a.out).write_text(md)
