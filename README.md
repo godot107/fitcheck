@@ -3,7 +3,9 @@
 Most tools print a 95% confidence interval and move on. But "95%" is a promise: the method should
 catch the true value 95% of the time. Whether it does depends on your data. For small, skewed or
 rare-event data, the usual formulas can quietly deliver 65-85% instead. The companion lab,
-[stats-lab](../stats-lab), measures those failures.
+[stats-lab](https://github.com/godot107/stats-lab), measures those failures.
+
+Start with [`notebooks/walkthrough.ipynb`](notebooks/walkthrough.ipynb) (executed) or [`blog.md`](blog.md).
 
 **fitcheck checks the promise for your data:**
 

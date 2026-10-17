@@ -13,6 +13,7 @@ pytest -q
 PYTHONPATH=src python -m fitcheck some.csv --column col [--kind positive|real|count|binary] [--sims 200] [--out reports/x.md]
 PYTHONPATH=src python demos/earthquakes.py      # USGS M6.5+ gaps -> reports/earthquake_gaps.md (~30 s)
 PYTHONPATH=src python demos/energy.py --raw-dir ../grid-mining/data/raw   # EIA-930 ERCOT 2024 forecast error + miss hours (~90 s)
+PYTHONPATH=src python notebooks/build_walkthrough.py && PYTHONPATH=$PWD/src jupyter nbconvert --to notebook --execute --inplace notebooks/walkthrough.ipynb   # ~1 min
 ```
 
 ## Pipeline (src/fitcheck)
@@ -52,4 +53,5 @@ PYTHONPATH=src python demos/energy.py --raw-dir ../grid-mining/data/raw   # EIA-
   t_ar1 94.5% -> +0.11..+0.79%. Miss hours (>5%): NB beats Poisson by 1177 AIC; poisson_exact covers 32.5%;
   block bootstrap 94.5% -> 1.15..2.41 h/day.
 - Student t profile: df = 1 + exp(nu) keeps the mean defined; 94.5% coverage iid (df 4, n 80).
-- Docs for a general audience; executed walkthrough notebook to come (TODO).
+- Docs for a general audience: README, blog.md, executed notebooks/walkthrough.ipynb (live simulated cases + saved demo
+  reports; run both demos first). nbconvert needs `PYTHONPATH=$PWD/src` (kernel cwd is notebooks/).
