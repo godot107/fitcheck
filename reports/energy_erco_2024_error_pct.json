@@ -1,0 +1,140 @@
+{
+  "n": 365,
+  "kind": "real",
+  "sample_mean": 0.4487116503351281,
+  "fits": [
+    {
+      "family": "student_t",
+      "aic": 1491.30961254072,
+      "delta_aic": 0.0,
+      "params": {
+        "shape": 3.5905176200282085,
+        "scale": 1.3794601988113298,
+        "loc": 0.35138924258529036
+      }
+    },
+    {
+      "family": "normal",
+      "aic": 1586.5594135722454,
+      "delta_aic": 95.2498010315253,
+      "params": {
+        "mu": 0.4487116503351281,
+        "sigma": 2.114780605362567
+      }
+    }
+  ],
+  "best_family": "student_t",
+  "goodness_of_fit": {
+    "ks_distance": 0.027350160300834148,
+    "p_value": 0.43781094527363185,
+    "n_boot": 200,
+    "poor_fit": false
+  },
+  "figure": "/home/williemaize/workspace/projects/fitcheck/reports/energy_erco_2024_error_pct.png",
+  "dependence": {
+    "tested": true,
+    "lags": 10,
+    "ljung_box_q": 82.94847739402896,
+    "p_value": 1.3235688678264644e-13,
+    "lag1_autocorrelation": 0.4353090681212893,
+    "effective_n_ar1": 143.6012596266215,
+    "dependent": true
+  },
+  "intervals_on_your_data": {
+    "t": [
+      0.2307354162776875,
+      0.6666878843925688
+    ],
+    "bootstrap_bca": [
+      0.2395703813901197,
+      0.6502184219718468
+    ],
+    "profile_likelihood_student_t": [
+      0.1806212678803333,
+      0.5226800653928656
+    ],
+    "block_bootstrap": [
+      0.15418865968048415,
+      0.7712805759999454
+    ],
+    "t_ar1_adjusted": [
+      0.11079700381768881,
+      0.7866262968525675
+    ]
+  },
+  "self_check": {
+    "models": [
+      "student_t"
+    ],
+    "sims": 200,
+    "results": {
+      "t": {
+        "coverage": 0.8,
+        "worst_model": "student_t",
+        "median_width": 0.414067341077755,
+        "failures": 0
+      },
+      "bootstrap_bca": {
+        "coverage": 0.775,
+        "worst_model": "student_t",
+        "median_width": 0.4118871557305393,
+        "failures": 0
+      },
+      "profile_likelihood_student_t": {
+        "coverage": 0.765,
+        "worst_model": "student_t",
+        "median_width": 0.336950186946586,
+        "failures": 0
+      },
+      "block_bootstrap": {
+        "coverage": 0.91,
+        "worst_model": "student_t",
+        "median_width": 0.5846692142711145,
+        "failures": 0
+      },
+      "t_ar1_adjusted": {
+        "coverage": 0.945,
+        "worst_model": "student_t",
+        "median_width": 0.6399563732664693,
+        "failures": 0
+      }
+    },
+    "per_model": {
+      "student_t": {
+        "t": {
+          "coverage": 0.8,
+          "median_width": 0.414067341077755,
+          "failures": 0
+        },
+        "bootstrap_bca": {
+          "coverage": 0.775,
+          "median_width": 0.4118871557305393,
+          "failures": 0
+        },
+        "profile_likelihood_student_t": {
+          "coverage": 0.765,
+          "median_width": 0.336950186946586,
+          "failures": 0
+        },
+        "block_bootstrap": {
+          "coverage": 0.91,
+          "median_width": 0.5846692142711145,
+          "failures": 0
+        },
+        "t_ar1_adjusted": {
+          "coverage": 0.945,
+          "median_width": 0.6399563732664693,
+          "failures": 0
+        }
+      }
+    }
+  },
+  "recommended": {
+    "interval": "t_ar1_adjusted",
+    "range": [
+      0.11079700381768881,
+      0.7866262968525675
+    ],
+    "keeps_promise": true
+  }
+}

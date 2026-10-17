@@ -1,0 +1,153 @@
+{
+  "n": 365,
+  "kind": "count",
+  "sample_mean": 1.7342465753424658,
+  "fits": [
+    {
+      "family": "negative_binomial",
+      "aic": 1081.9808835817953,
+      "delta_aic": 0.0,
+      "params": {
+        "mu": 1.7341997630785901,
+        "size": 0.16337004054291596
+      }
+    },
+    {
+      "family": "poisson",
+      "aic": 2258.665856820807,
+      "delta_aic": 1176.684973239012,
+      "params": {
+        "lambda": 1.7342465753424658
+      }
+    }
+  ],
+  "best_family": "negative_binomial",
+  "goodness_of_fit": {
+    "ks_distance": 0.04686088829234025,
+    "p_value": 0.1691542288557214,
+    "n_boot": 200,
+    "poor_fit": false
+  },
+  "figure": "/home/williemaize/workspace/projects/fitcheck/reports/energy_erco_2024_miss_hours.png",
+  "dependence": {
+    "tested": true,
+    "lags": 10,
+    "ljung_box_q": 169.78142779146165,
+    "p_value": 3.0786734300699977e-31,
+    "lag1_autocorrelation": 0.48984980469201195,
+    "effective_n_ar1": 124.98227720740529,
+    "dependent": true
+  },
+  "intervals_on_your_data": {
+    "t": [
+      1.342621367097154,
+      2.1258717835877774
+    ],
+    "bootstrap_bca": [
+      1.3801368973078043,
+      2.134594785889668
+    ],
+    "poisson_exact": [
+      1.601759400773632,
+      1.8747694528357888
+    ],
+    "profile_likelihood_negative_binomial": [
+      1.3402557915188937,
+      2.2889848608095433
+    ],
+    "block_bootstrap": [
+      1.153150684931507,
+      2.4084931506849316
+    ],
+    "t_ar1_adjusted": [
+      1.0706497125666536,
+      2.397843438118278
+    ]
+  },
+  "self_check": {
+    "models": [
+      "negative_binomial"
+    ],
+    "sims": 200,
+    "results": {
+      "t": {
+        "coverage": 0.795,
+        "worst_model": "negative_binomial",
+        "median_width": 0.9040815566009244,
+        "failures": 0
+      },
+      "bootstrap_bca": {
+        "coverage": 0.805,
+        "worst_model": "negative_binomial",
+        "median_width": 0.9141245036557931,
+        "failures": 0
+      },
+      "poisson_exact": {
+        "coverage": 0.325,
+        "worst_model": "negative_binomial",
+        "median_width": 0.27183391307960314,
+        "failures": 0
+      },
+      "profile_likelihood_negative_binomial": {
+        "coverage": 0.835,
+        "worst_model": "negative_binomial",
+        "median_width": 0.9382409792552201,
+        "failures": 0
+      },
+      "block_bootstrap": {
+        "coverage": 0.945,
+        "worst_model": "negative_binomial",
+        "median_width": 1.168767123287671,
+        "failures": 0
+      },
+      "t_ar1_adjusted": {
+        "coverage": 0.95,
+        "worst_model": "negative_binomial",
+        "median_width": 1.2558884512531616,
+        "failures": 0
+      }
+    },
+    "per_model": {
+      "negative_binomial": {
+        "t": {
+          "coverage": 0.795,
+          "median_width": 0.9040815566009244,
+          "failures": 0
+        },
+        "bootstrap_bca": {
+          "coverage": 0.805,
+          "median_width": 0.9141245036557931,
+          "failures": 0
+        },
+        "poisson_exact": {
+          "coverage": 0.325,
+          "median_width": 0.27183391307960314,
+          "failures": 0
+        },
+        "profile_likelihood_negative_binomial": {
+          "coverage": 0.835,
+          "median_width": 0.9382409792552201,
+          "failures": 0
+        },
+        "block_bootstrap": {
+          "coverage": 0.945,
+          "median_width": 1.168767123287671,
+          "failures": 0
+        },
+        "t_ar1_adjusted": {
+          "coverage": 0.95,
+          "median_width": 1.2558884512531616,
+          "failures": 0
+        }
+      }
+    }
+  },
+  "recommended": {
+    "interval": "block_bootstrap",
+    "range": [
+      1.153150684931507,
+      2.4084931506849316
+    ],
+    "keeps_promise": true
+  }
+}

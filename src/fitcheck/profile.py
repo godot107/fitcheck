@@ -20,13 +20,16 @@ MEAN_PARAMETERIZED = {
                       x, np.exp(nu[0]), scale=np.exp(np.log(m) - np.exp(nu[0]) ** 2 / 2)).sum(),
                   lambda p: [np.log(p["shape"])]),
     "normal": (lambda x, m, nu: stats.norm.logpdf(x, m, np.exp(nu[0])).sum(), lambda p: [np.log(p["sigma"])]),
+    # Student t: the mean is the location (defined only when degrees of freedom > 1)
+    "student_t": (lambda x, m, nu: stats.t.logpdf(x, 1 + np.exp(nu[0]), loc=m, scale=np.exp(nu[1])).sum(),
+                  lambda p: [np.log(max(p["shape"] - 1, 1e-3)), np.log(p["scale"])]),
     "poisson": (lambda k, m, nu: stats.poisson.logpmf(k, m).sum(), lambda p: []),
     "negative_binomial": (lambda k, m, nu: stats.nbinom.logpmf(k, np.exp(nu[0]), np.exp(nu[0]) / (np.exp(nu[0]) + m)).sum(),
                           lambda p: [np.log(p["size"])]),
     "bernoulli": (lambda y, m, nu: stats.bernoulli.logpmf(y, m).sum(), lambda p: []),
 }
 BOUNDED_ABOVE_BY_ONE = {"bernoulli"}
-REAL_LINE = {"normal"}
+REAL_LINE = {"normal", "student_t"}
 
 
 def supports(family):
@@ -53,6 +56,8 @@ def profile_mean_interval(x, fit, level=0.95):
         return -res.fun
 
     m_hat = fit.mean
+    if not np.isfinite(m_hat):
+        raise ValueError(f"{family} fit has no finite mean (e.g. Student t with df <= 1)")
     peak = max(fit.loglik, best_loglik(m_hat))
     cut = stats.chi2.ppf(level, 1) / 2
     drop = lambda m: peak - best_loglik(m) - cut

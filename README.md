@@ -38,6 +38,23 @@ On a small, skewed sample (100 values) the picture changes. The classic t interv
 average only 82.5% of the time and the bootstrap 89%. The profile-likelihood interval, which uses the fitted
 shape, catches it 94.5% of the time, so it is the one recommended.
 
+## Example: is the Texas grid operator's demand forecast biased?
+
+ERCOT publishes a day-ahead forecast of electricity demand, and EIA-930 records it next to actual demand
+every hour. For 2024, summed by day:
+
+- **Average error: the forecast runs 0.45% high.** Days in a row share weather, so their errors are correlated:
+  365 days carry about as much information as 144 independent ones. Simulated with that correlation, the standard
+  t interval catches the true average only 80% of the time. The dependence-adjusted interval holds 94.5% and says
+  **+0.11% to +0.79%**: a small but real over-forecast, with honest error bars 55% wider than the naive ones.
+- **Hours per day the forecast misses by more than 5%: 1.7 on average, in bursts.** A Poisson model (rare,
+  independent misses) fits terribly: its "exact" interval catches the truth 32.5% of the time. The negative binomial
+  fits, and the block bootstrap (which resamples runs of neighbouring days) gives **1.2 to 2.4 hours a day**.
+
+Reports: [`reports/energy_erco_2024_error_pct.md`](reports/energy_erco_2024_error_pct.md),
+[`reports/energy_erco_2024_miss_hours.md`](reports/energy_erco_2024_miss_hours.md).
+Run `PYTHONPATH=src python demos/energy.py [--ba CISO] [--year 2023]` for any balancing authority and year.
+
 ## Use
 
 ```bash

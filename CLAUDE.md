@@ -12,6 +12,7 @@ source ../../.venv/bin/activate          # shared workspace venv; CPU only
 pytest -q
 PYTHONPATH=src python -m fitcheck some.csv --column col [--kind positive|real|count|binary] [--sims 200] [--out reports/x.md]
 PYTHONPATH=src python demos/earthquakes.py      # USGS M6.5+ gaps -> reports/earthquake_gaps.md (~30 s)
+PYTHONPATH=src python demos/energy.py --raw-dir ../grid-mining/data/raw   # EIA-930 ERCOT 2024 forecast error + miss hours (~90 s)
 ```
 
 ## Pipeline (src/fitcheck)
@@ -46,4 +47,9 @@ PYTHONPATH=src python demos/earthquakes.py      # USGS M6.5+ gaps -> reports/ear
 - For rare binary events the profile (likelihood-ratio) interval matched Clopper-Pearson's 98.3% coverage at 1/50
   while being 20% narrower, so it can legitimately win the recommendation.
 - Earthquake gaps GOF: gamma KS p = 0.025 (not flagged at 0.01); QQ shows gamma's far tail heavier than observed.
+- Energy demo (EIA-930 BALANCE half-year CSVs, ~43 MB each; `--raw-dir` reuses grid-mining's copies, else downloads to
+  data/eia930). UTC days, complete 24-h days only. ERCOT 2024: error +0.45%, rho 0.44, n_eff 144/365; t 80%,
+  t_ar1 94.5% -> +0.11..+0.79%. Miss hours (>5%): NB beats Poisson by 1177 AIC; poisson_exact covers 32.5%;
+  block bootstrap 94.5% -> 1.15..2.41 h/day.
+- Student t profile: df = 1 + exp(nu) keeps the mean defined; 94.5% coverage iid (df 4, n 80).
 - Docs for a general audience; executed walkthrough notebook to come (TODO).
