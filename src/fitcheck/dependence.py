@@ -163,3 +163,29 @@ def t_ar1(x, level=0.95, rng=None):
     se = x.std(ddof=1) / np.sqrt(n) * np.sqrt((1 + rho) / (1 - rho))
     h = stats.t.ppf(0.5 + level / 2, max(n * (1 - rho) / (1 + rho) - 1, 1)) * se
     return (x.mean() - h, x.mean() + h)
+
+
+def trend_test(x, alpha=ALPHA):
+    """Does the level drift? OLS slope on time with a Newey-West standard error over max_lag(n) lags and a
+    t reference on n/(K+1) - 1 degrees of freedom (normal reference gave 5-8% false alarms at a nominal 1% on
+    correlated series; this gives 1.5-2.8%). Used as a warning, not a gate: with a drifting level, "the mean"
+    only describes the average over this particular window.
+
+    Not used to shrink the lag window: an adaptive (Politis flat-top) window picked 2-8 lags on the demo
+    series and missed the long memory that a fixed n/10 window catches.
+    """
+    x = np.asarray(x, float)
+    n = len(x)
+    if n < 20 or np.ptp(x) == 0:
+        return {"tested": False, "drifting": False}
+    K = max_lag(n)
+    t = np.arange(n) - (n - 1) / 2
+    slope = (t @ (x - x.mean())) / (t @ t)
+    u = t * (x - x.mean() - slope * t)
+    lrv = u @ u / n + 2 * sum((1 - k / (K + 1)) * (u[:-k] @ u[k:] / n) for k in range(1, K + 1))
+    se = np.sqrt(max(n * lrv, 1e-300)) / (t @ t)
+    df = max(n // (K + 1) - 1, 2)
+    p = float(2 * stats.t.sf(abs(slope / se), df))
+    first, second = (float(h.mean()) for h in np.array_split(x, 2))
+    return {"tested": True, "change_over_window": float(slope * (n - 1)), "p_value": p,
+            "first_half_mean": first, "second_half_mean": second, "drifting": bool(p < alpha)}

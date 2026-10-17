@@ -17,6 +17,10 @@
 
 **No.** Neighbouring values are correlated (lag-1 autocorrelation 0.49, Ljung-Box p = 3.1e-31). The 365 values carry roughly the information of 125 independent ones (judging by neighbours alone; slower patterns can lower this further). The self-check below simulates data with the same autocorrelation pattern, and four dependence-aware intervals are added.
 
+## Is the level stable?
+
+**Possibly not.** The first half averages 2.388 and the second half 1.077. The trend test (p = 0.067, allowing for correlation) is not conclusive: with this much persistence a real drift and a long random swing look alike. If a drift is plausible for this process, read the intervals below as the average over this window only.
+
 ## Does each 95% interval keep its promise for data like this?
 
 Simulated 1000 datasets of size 365 from each plausible model (negative_binomial; AIC within 10 of the best), where the true mean is known, and counted how often each interval caught it. An interval is graded by its *worst* coverage, because we don't know which plausible model is true. The ± is the simulation's own noise (one standard error); an interval passes if its coverage is at least 93.5%.
@@ -34,4 +38,4 @@ Simulated 1000 datasets of size 365 from each plausible model (negative_binomial
 
 **Recommended:** `batch_means`, 0.7375 to 2.731: **no interval kept its promise**; this is the closest. Treat it with caution.
 
-_Caveat: the self-check assumes one of the plausible families is right and that the data's autocorrelation pattern up to about n/10 lags describes the dependence (trends and longer cycles are not modelled). It measures sampling noise only, not data-collection or modelling choices._
+_Caveat: the self-check assumes one of the plausible families is right and that the data's autocorrelation pattern up to about n/10 lags describes the dependence (cycles longer than that are not modelled; trends are tested above but not simulated). It measures sampling noise only, not data-collection or modelling choices._

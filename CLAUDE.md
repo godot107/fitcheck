@@ -52,6 +52,11 @@ PYTHONPATH=src python notebooks/build_walkthrough.py && PYTHONPATH=$PWD/src jupy
 - **Why not AR(1) simulation:** ERCOT miss hours have long memory (lag-7 ACF 0.10 vs AR(1)-implied 0.007); AR(1) sims
   implied 2.2x variance inflation, the empirical-ACF sims 5.3x (AR(p) estimates 4.8-5.9). Under AR(1) sims the block
   bootstrap looked like 94.5%; under the real pattern nothing passes (best batch means 88.9%; even 3 batches 92.5%).
+- Trend: `dependence.trend_test` (OLS slope, Newey-West SE over max_lag, t ref df n/(K+1)-1; 1.5-2.8% false alarms at
+  1% on AR data, normal ref 5-8%; power 59% for a 1-SD drift at AR 0.6, n 365). A warning tier (p<0.01 "drifts",
+  p<0.10 "possibly"), `recommended.level_stable`; not simulated. ERCOT miss hours: halves 2.39 vs 1.08, p 0.067.
+- Lag window stays fixed at clip(n//10,1,30): Politis flat-top picked 2-8 lags on the demos and would miss the long
+  memory (lag 7-14 ACF ~0.1 each, under the 0.17 per-lag threshold, but they add up).
 - Block bootstrap: percentile form undercovered at every block length (88-93%); SE + t(blocks-1) with 2x length 93-94%.
 - Speed (lognormal n=100, 100 sims): 16 s -> 0.9 s from sufficient stats; demos 29 s -> ~20 s and 90 s -> 31 s
   even with 5x more sims and the n x n copula. Tests ~11 s.

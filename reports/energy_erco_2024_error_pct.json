@@ -40,6 +40,14 @@
     "effective_n_ar1": 143.6012596266215,
     "dependent": true
   },
+  "trend": {
+    "tested": true,
+    "change_over_window": -0.37492416872303136,
+    "p_value": 0.41904445182879885,
+    "first_half_mean": 0.46106305783337037,
+    "second_half_mean": 0.43629237796052195,
+    "drifting": false
+  },
   "intervals_on_your_data": {
     "t": [
       0.2307354162776875,
@@ -179,6 +187,7 @@
       0.1244042787226241,
       0.7730190219476321
     ],
-    "keeps_promise": true
+    "keeps_promise": true,
+    "level_stable": true
   }
 }

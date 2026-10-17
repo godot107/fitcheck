@@ -7,7 +7,8 @@ Status 2026-10-17: items 1-8 done, dependence follow-ups done; 17 tests pass; PR
 2. [x] Dependence check (Ljung-Box on normal scores) + block bootstrap + AR(1)-adjusted t; copula self-check
        - [x] longer-range dependence: self-check simulates the data's own ACF (weekly echoes, slow decay), discrete calibration
        - [x] better block interval (SE + t, 2x length), batch means, Newey-West; 1000 sims + MC SE in the report
-       - [ ] trends / cycles longer than n/10 lags are still not modelled
+       - [x] trend test (warning tier in report and app); adaptive lag window tried and rejected (see CLAUDE.md)
+       - [ ] cycles longer than n/10 lags are not modelled (would need e.g. a seasonal model; out of scope for now)
 3. [x] Goodness of fit beyond AIC: bootstrap KS on the PIT, QQ + PIT figure, poor-fit warning
 4. [x] Energy demo: EIA-930 ERCOT 2024 day-ahead forecast bias + big-miss hours (demos/energy.py)
        - [x] weekly seasonality in the self-check (covered by the empirical-ACF simulation)

@@ -53,7 +53,8 @@ every hour. For 2024, summed by day:
   independent misses) fits terribly: its "exact" interval catches the truth 23% of the time. The misses also have
   *long memory*: bad stretches last weeks, not days. Even intervals built for correlated data top out at 89%, so
   fitcheck says plainly that **no interval keeps its promise here**. The closest, 0.7 to 2.7 hours a day, comes with
-  a warning. One year of such persistent data can't pin the average down any better.
+  a warning. The report also notes the level may have drifted (2.4 a day in the first half of 2024, 1.1 in the second),
+  which a test can't separate from a long random swing in one year of such persistent data.
 
 Reports: [`reports/energy_erco_2024_error_pct.md`](reports/energy_erco_2024_error_pct.md),
 [`reports/energy_erco_2024_miss_hours.md`](reports/energy_erco_2024_miss_hours.md).
@@ -81,5 +82,7 @@ and the 93.5% pass mark marked), the fit pictures, and the full report.
 
 - The self-check assumes one of the well-fitting shapes is right. When values are in time order it checks for
   correlation between neighbours and, if found, simulates the data's own autocorrelation pattern up to about n/10
-  lags (so weekly echoes and slow decay are included). Trends and cycles longer than that are not modelled. Use `--unordered` when row order means nothing.
+  lags (so weekly echoes and slow decay are included). It also tests whether the level drifts over time and says so,
+  because with a drift there is no single "true average", only the average over your window. Cycles longer than about
+  a tenth of the series are not modelled. Use `--unordered` when row order means nothing.
 - It covers sampling noise only. It can't tell you if the data were collected badly.

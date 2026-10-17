@@ -24,6 +24,7 @@ def analyze(x, kind=None, level=0.95, sims=1000, seed=0, ordered=True, figure_pa
     figure = gof.figure(x, plausible_models(fits), figure_path, rng) if figure_path and kind != "binary" else None
     dep = dependence.check(x) if ordered and kind != "binary" else {"tested": False, "dependent": False,
                                                                      "reason": "rows not ordered" if not ordered else "binary data"}
+    trend = dependence.trend_test(x) if ordered and kind != "binary" else {"tested": False, "drifting": False}
     draw = None
     if dep["dependent"]:
         rho = dep["lag1_autocorrelation"]
@@ -44,7 +45,9 @@ def analyze(x, kind=None, level=0.95, sims=1000, seed=0, ordered=True, figure_pa
         "goodness_of_fit": fit_check,
         "figure": figure,
         "dependence": dep,
+        "trend": trend,
         "intervals_on_your_data": on_data,
         "self_check": {"models": list(per_model), "sims": sims, "results": check, "per_model": per_model},
-        "recommended": {"interval": choice, "range": on_data[choice], "keeps_promise": keeps_promise},
+        "recommended": {"interval": choice, "range": on_data[choice], "keeps_promise": keeps_promise,
+                        "level_stable": not trend["drifting"]},
     }

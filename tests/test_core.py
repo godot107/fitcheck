@@ -218,3 +218,17 @@ def test_app_coverage_figure_builds():
     r = analyze(np.random.default_rng(17).gamma(2, 3, 60), sims=20)
     fig = app.coverage_figure(r)
     assert len(fig.data) == 1 and len(fig.layout.annotations) == len(r["self_check"]["results"]) + 2
+
+
+def test_trend_test_flags_drift_but_not_plain_correlation():
+    from fitcheck import dependence
+
+    rng = np.random.default_rng(18)
+    fit = next(f for f in fit_all(rng.gamma(2, 3, 2000), "positive") if f.family == "gamma")
+    alarms = sum(dependence.trend_test(dependence.simulate_like(fit, 365, 0.6, rng))["drifting"] for _ in range(100))
+    assert alarms <= 6
+    drift = dependence.simulate_like(fit, 365, 0.3, rng) + np.linspace(0, 2 * fit.dist.std(), 365)
+    t = dependence.trend_test(drift)
+    assert t["drifting"] and t["second_half_mean"] > t["first_half_mean"]
+    r = analyze(drift, sims=20)
+    assert not r["recommended"]["level_stable"] and "level drifts" in __import__("fitcheck.report").report.to_markdown(r)

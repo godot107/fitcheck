@@ -32,6 +32,23 @@ def to_markdown(r, label="your data"):
     else:
         lines.append(f"No evidence of dependence between neighbouring values (lag-1 autocorrelation "
                      f"{dep['lag1_autocorrelation']:.2f}, Ljung-Box p = {dep['p_value']:.2g}).")
+    tr = r.get("trend", {"tested": False})
+    if tr["tested"]:
+        lines += ["", "## Is the level stable?", ""]
+        if tr["drifting"]:
+            lines.append(f"**No.** The level drifts: the first half averages {tr['first_half_mean']:.4g}, the second half "
+                         f"{tr['second_half_mean']:.4g} (trend test p = {tr['p_value']:.2g}, allowing for correlation). With a "
+                         "drifting level there is no single true mean: any interval below describes only the average over "
+                         "this particular window, and the self-check, which simulates a stable level, is optimistic. "
+                         "Consider modelling the trend or analysing stable periods separately.")
+        elif tr["p_value"] < 0.10:
+            lines.append(f"**Possibly not.** The first half averages {tr['first_half_mean']:.4g} and the second half "
+                         f"{tr['second_half_mean']:.4g}. The trend test (p = {tr['p_value']:.2g}, allowing for correlation) is not "
+                         "conclusive: with this much persistence a real drift and a long random swing look alike. If a drift "
+                         "is plausible for this process, read the intervals below as the average over this window only.")
+        else:
+            lines.append(f"No clear drift (first half {tr['first_half_mean']:.4g}, second half {tr['second_half_mean']:.4g}; "
+                         f"trend test p = {tr['p_value']:.2g}).")
     sc = r["self_check"]
     models = sc["models"]
     lines += ["", "## Does each 95% interval keep its promise for data like this?", "",
@@ -52,10 +69,12 @@ def to_markdown(r, label="your data"):
     lo, hi = rec["range"]
     verdict = ("the narrowest interval that kept its 95% promise" if rec["keeps_promise"]
                else "**no interval kept its promise**; this is the closest. Treat it with caution")
+    if not rec.get("level_stable", True):
+        verdict += ". **The level drifts**, so this is the average over this window only, not a stable mean"
     lines += ["", f"**Recommended:** `{rec['interval']}`, {lo:.4g} to {hi:.4g}: {verdict}.", "",
               "_Caveat: the self-check assumes one of the plausible families is right and that "
-              + ("the data's autocorrelation pattern up to about n/10 lags describes the dependence (trends and "
-                 "longer cycles are not modelled). "
+              + ("the data's autocorrelation pattern up to about n/10 lags describes the dependence (cycles longer "
+                 "than that are not modelled; trends are tested above but not simulated). "
                  if r["dependence"]["dependent"] else "the values are independent. ")
               + "It measures sampling noise only, not data-collection or modelling choices._"]
     return "\n".join(lines)

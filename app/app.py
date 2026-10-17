@@ -119,6 +119,8 @@ def run(_, data, column, kind, sims, ordered):
     lo, hi = rec["range"]
     verdict = ("keeps its 95% promise for data like yours" if rec["keeps_promise"]
                else "is the closest, but NO interval kept its 95% promise. Treat it with caution")
+    if not rec.get("level_stable", True):
+        verdict += ". The level drifts over time, so this is the average over this window only"
     md = to_markdown(r, column).split("\n", 1)[1]  # drop the title; the page has one
     md = md.replace(f"![QQ plot and PIT histogram]({Path(r['figure']).name})", "") if r.get("figure") else md
     return [

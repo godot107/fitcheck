@@ -19,6 +19,10 @@
 
 **No.** Neighbouring values are correlated (lag-1 autocorrelation 0.20, Ljung-Box p = 7.4e-10). The 919 values carry roughly the information of 614 independent ones (judging by neighbours alone; slower patterns can lower this further). The self-check below simulates data with the same autocorrelation pattern, and four dependence-aware intervals are added.
 
+## Is the level stable?
+
+**Possibly not.** The first half averages 7.345 and the second half 8.543. The trend test (p = 0.081, allowing for correlation) is not conclusive: with this much persistence a real drift and a long random swing look alike. If a drift is plausible for this process, read the intervals below as the average over this window only.
+
 ## Does each 95% interval keep its promise for data like this?
 
 Simulated 1000 datasets of size 919 from each plausible model (gamma; AIC within 10 of the best), where the true mean is known, and counted how often each interval caught it. An interval is graded by its *worst* coverage, because we don't know which plausible model is true. The ± is the simulation's own noise (one standard error); an interval passes if its coverage is at least 93.5%.
@@ -35,4 +39,4 @@ Simulated 1000 datasets of size 919 from each plausible model (gamma; AIC within
 
 **Recommended:** `block_bootstrap`, 7.223 to 8.664: the narrowest interval that kept its 95% promise.
 
-_Caveat: the self-check assumes one of the plausible families is right and that the data's autocorrelation pattern up to about n/10 lags describes the dependence (trends and longer cycles are not modelled). It measures sampling noise only, not data-collection or modelling choices._
+_Caveat: the self-check assumes one of the plausible families is right and that the data's autocorrelation pattern up to about n/10 lags describes the dependence (cycles longer than that are not modelled; trends are tested above but not simulated). It measures sampling noise only, not data-collection or modelling choices._
