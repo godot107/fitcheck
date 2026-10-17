@@ -1,0 +1,86 @@
+{
+  "n": 919,
+  "kind": "positive",
+  "sample_mean": 7.943705326794423,
+  "fits": [
+    {
+      "family": "gamma",
+      "aic": 5468.904414940559,
+      "delta_aic": 0.0,
+      "params": {
+        "shape": 0.6106168490073257,
+        "scale": 13.009312369464473
+      }
+    },
+    {
+      "family": "weibull",
+      "aic": 5501.560895879218,
+      "delta_aic": 32.656480938659115,
+      "params": {
+        "shape": 0.7368100141509306,
+        "scale": 6.739582659352209
+      }
+    },
+    {
+      "family": "exponential",
+      "aic": 5649.034131670962,
+      "delta_aic": 180.12971673040283,
+      "params": {
+        "rate": 0.12588583776225454
+      }
+    },
+    {
+      "family": "lognormal",
+      "aic": 5836.012653476525,
+      "delta_aic": 367.10823853596594,
+      "params": {
+        "shape": 1.99567708527417,
+        "scale": 2.8953300548257337
+      }
+    }
+  ],
+  "best_family": "gamma",
+  "intervals_on_your_data": {
+    "t": [
+      7.340767132574903,
+      8.546643521013943
+    ],
+    "bootstrap_bca": [
+      7.36556980579049,
+      8.598846810811374
+    ],
+    "model_based": [
+      7.376021842035201,
+      8.59763048333584
+    ]
+  },
+  "self_check": {
+    "assumed_model": "gamma",
+    "sims": 200,
+    "results": {
+      "t": {
+        "coverage": 0.965,
+        "median_width": 1.337493794497005,
+        "failures": 0
+      },
+      "bootstrap_bca": {
+        "coverage": 0.955,
+        "median_width": 1.3288991077342547,
+        "failures": 0
+      },
+      "model_based": {
+        "coverage": 0.955,
+        "median_width": 1.2975748867613737,
+        "failures": 0
+      }
+    }
+  },
+  "recommended": {
+    "interval": "model_based",
+    "range": [
+      7.376021842035201,
+      8.59763048333584
+    ],
+    "keeps_promise": true
+  }
+}
