@@ -66,6 +66,17 @@ pip install -e .
 fitcheck data.csv --column wait_minutes --out reports/wait.md
 ```
 
+## Web app (local)
+
+```bash
+pip install -r requirements-app.txt
+PYTHONPATH=src python app/app.py      # then open http://127.0.0.1:8050
+```
+
+Upload a CSV (or pick one of three built-in examples), choose a column, and press Run. The page shows the
+recommended interval, a chart of how often each interval caught the truth in the simulations (with the 95% promise
+and the 93.5% pass mark marked), the fit pictures, and the full report.
+
 ## Limits
 
 - The self-check assumes one of the well-fitting shapes is right. When values are in time order it checks for

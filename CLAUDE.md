@@ -13,6 +13,7 @@ pytest -q
 PYTHONPATH=src python -m fitcheck some.csv --column col [--kind positive|real|count|binary] [--sims 200] [--out reports/x.md]
 PYTHONPATH=src python demos/earthquakes.py      # USGS M6.5+ gaps -> reports/earthquake_gaps.md (~30 s)
 PYTHONPATH=src python demos/energy.py --raw-dir ../grid-mining/data/raw   # EIA-930 ERCOT 2024 forecast error + miss hours (~90 s)
+PYTHONPATH=src python app/app.py   # Dash UI at http://127.0.0.1:8050 (pip install -r requirements-app.txt); local only
 PYTHONPATH=src python notebooks/build_walkthrough.py && PYTHONPATH=$PWD/src jupyter nbconvert --to notebook --execute --inplace notebooks/walkthrough.ipynb   # ~1 min
 ```
 
@@ -65,5 +66,8 @@ PYTHONPATH=src python notebooks/build_walkthrough.py && PYTHONPATH=$PWD/src jupy
   data/eia930). UTC days, complete 24-h days only. ERCOT 2024: error +0.45%, rho 0.44. Miss hours (>5%): NB beats
   Poisson by 1177 AIC. (Coverage numbers: see "Results" above.)
 - Student t profile: df = 1 + exp(nu) keeps the mean defined; 94.5% coverage iid (df 4, n 80).
+- Dash app (app/app.py): upload or example -> analyze -> hero number, coverage dot plot (zoomed axis, so dots not bars;
+  ✓/✗ labels past the whiskers, 95% and 93.5% reference lines, hover with ± and width), fit PNG, report markdown.
+  Reference data-viz palette, slot-1 blue only. Not deployed.
 - Docs for a general audience: README, blog.md, executed notebooks/walkthrough.ipynb (live simulated cases + saved demo
   reports; run both demos first). nbconvert needs `PYTHONPATH=$PWD/src` (kernel cwd is notebooks/).

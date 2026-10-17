@@ -205,3 +205,16 @@ def test_dependence_aware_intervals_contain_mean_and_widen_with_correlation():
         assert lo < dep.mean() < hi
     w = lambda f, x: np.subtract(*f(x, 0.95, rng)[::-1])
     assert w(dependence.t_hac, dep) > 1.5 * w(dependence.t_hac, iid)
+
+
+def test_app_coverage_figure_builds():
+    pytest.importorskip("dash")
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("fitcheck_app", Path(__file__).parents[1] / "app" / "app.py")
+    app = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(app)
+    r = analyze(np.random.default_rng(17).gamma(2, 3, 60), sims=20)
+    fig = app.coverage_figure(r)
+    assert len(fig.data) == 1 and len(fig.layout.annotations) == len(r["self_check"]["results"]) + 2
