@@ -20,19 +20,12 @@ def bootstrap_bca(x, level=0.95, rng=None):
     return (r.low, r.high)
 
 
-def parametric_bootstrap(fit_fn, n_boot=200):
-    """Model-based: simulate from the fitted model, refit, take the 2.5-97.5% range of the fitted mean."""
+def profile_likelihood(fit_fn):
+    """Model-based: refit the chosen family to the data, then profile the likelihood of its mean."""
+    from .profile import profile_mean_interval
+
     def interval(x, level=0.95, rng=None):
-        rng = rng or np.random.default_rng()
-        base = fit_fn(x)
-        means = []
-        for _ in range(n_boot):
-            try:
-                means.append(fit_fn(base.dist.rvs(size=len(x), random_state=rng)).mean)
-            except Exception:
-                continue
-        a = (1 - level) / 2
-        return tuple(np.quantile(means, [a, 1 - a]))
+        return profile_mean_interval(x, fit_fn(x), level)
     return interval
 
 
@@ -65,15 +58,21 @@ def poisson_exact(k, level=0.95):
     return (lo, stats.chi2.ppf(1 - a / 2, 2 * s + 2) / (2 * n))
 
 
-def candidates(kind, best_fit_fn):
-    """name -> interval(x, level, rng). Model-based candidate uses the best-fitting family."""
+def candidates(kind, best_family):
+    """name -> interval(x, level, rng). The model-based candidate uses the family that fit your data best."""
+    from .families import FAMILIES
+    from .profile import supports
+
+    fit_fn = FAMILIES[kind][best_family]
+    out = {}
     if kind == "binary":
-        return {"wald": lambda x, level=0.95, rng=None: wald_proportion(x, level),
-                "wilson": lambda x, level=0.95, rng=None: wilson(x, level),
-                "clopper_pearson": lambda x, level=0.95, rng=None: clopper_pearson(x, level)}
-    out = {"t": lambda x, level=0.95, rng=None: t_interval(x, level),
-           "bootstrap_bca": bootstrap_bca,
-           "model_based": parametric_bootstrap(best_fit_fn)}
-    if kind == "count":
-        out["poisson_exact"] = lambda x, level=0.95, rng=None: poisson_exact(x, level)
+        out = {"wald": lambda x, level=0.95, rng=None: wald_proportion(x, level),
+               "wilson": lambda x, level=0.95, rng=None: wilson(x, level),
+               "clopper_pearson": lambda x, level=0.95, rng=None: clopper_pearson(x, level)}
+    else:
+        out = {"t": lambda x, level=0.95, rng=None: t_interval(x, level), "bootstrap_bca": bootstrap_bca}
+        if kind == "count":
+            out["poisson_exact"] = lambda x, level=0.95, rng=None: poisson_exact(x, level)
+    if supports(best_family):
+        out[f"profile_likelihood_{best_family}"] = profile_likelihood(fit_fn)
     return out

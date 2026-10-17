@@ -46,11 +46,49 @@ def test_rare_event_proportion_self_check_rejects_wald():
     r = analyze(y, sims=400, seed=1)
     res = r["self_check"]["results"]
     assert res["wald"]["coverage"] < 0.9
-    assert r["recommended"]["interval"] in {"wilson", "clopper_pearson"} and r["recommended"]["keeps_promise"]
+    assert r["recommended"]["interval"] in {"wilson", "clopper_pearson", "profile_likelihood_bernoulli"} and r["recommended"]["keeps_promise"]
 
 
 def test_analyze_end_to_end_on_skewed_positive_data():
     x = np.random.default_rng(2).lognormal(0, 1.5, 40)
     r = analyze(x, sims=20, seed=0)
     assert r["kind"] == "positive" and r["best_family"] in {"lognormal", "weibull", "gamma"}
-    assert set(r["intervals_on_your_data"]) == {"t", "bootstrap_bca", "model_based"}
+    assert {"t", "bootstrap_bca"} <= set(r["intervals_on_your_data"])
+    assert any(k.startswith("profile_likelihood_") for k in r["intervals_on_your_data"])
+
+
+def test_profile_interval_edge_cases_match_closed_forms():
+    from fitcheck.profile import profile_mean_interval
+
+    cut = stats.chi2.ppf(0.95, 1) / 2
+    y = np.zeros(50, int)
+    assert profile_mean_interval(y, fit_all(y, "binary")[0]) == pytest.approx((0.0, 1 - np.exp(-cut / 50)))
+    k = np.zeros(10, int)
+    pois = next(f for f in fit_all(k, "count") if f.family == "poisson")
+    assert profile_mean_interval(k, pois) == pytest.approx((0.0, cut / 10))
+
+
+def test_profile_interval_covers_skewed_mean_where_t_fails():
+    from fitcheck.profile import profile_mean_interval
+
+    rng = np.random.default_rng(7)
+    truth, hits_p, hits_t, sims = np.exp(1.5**2 / 2), 0, 0, 300
+    for _ in range(sims):
+        x = rng.lognormal(0, 1.5, 30)
+        fit = next(f for f in fit_all(x, "positive") if f.family == "lognormal")
+        lo, hi = profile_mean_interval(x, fit)
+        hits_p += lo <= truth <= hi
+        lo, hi = stats.t.interval(0.95, 29, x.mean(), stats.sem(x))
+        hits_t += lo <= truth <= hi
+    assert hits_p / sims > 0.92 and hits_t / sims < 0.85
+
+
+def test_self_check_grades_by_worst_plausible_model():
+    from fitcheck.selfcheck import robust_check
+
+    x = np.random.default_rng(8).gamma(2.0, 3.0, 25)  # small n: several positive families stay plausible
+    fits = fit_all(x, "positive")
+    summary, per_model = robust_check(fits, len(x), {"t": lambda x, level=0.95, rng=None: stats.t.interval(
+        level, len(x) - 1, x.mean(), stats.sem(x))}, sims=50, rng=np.random.default_rng(0))
+    assert len(per_model) >= 2
+    assert summary["t"]["coverage"] == min(m["t"]["coverage"] for m in per_model.values())

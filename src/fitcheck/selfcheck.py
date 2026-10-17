@@ -1,10 +1,16 @@
 """The self-check: does each interval keep its promise *for data like yours*?
 
-Simulate many datasets of your size from the best-fitting model, where the true mean is known,
-apply every candidate interval, and count how often each one catches it. Recommend the narrowest
-interval whose coverage is within `tolerance` of the promised level.
+Simulate many datasets of your size from a fitted model, where the true mean is known, apply every
+candidate interval, and count how often each one catches it. This is done under every *plausible*
+family (AIC within `PLAUSIBLE_DELTA_AIC` of the best), because a model-based interval checked only
+against its own model would pass by construction. An interval's grade is its worst coverage across
+those models; the recommendation is the narrowest interval whose grade is within `tolerance` of the
+promised level.
 """
 import numpy as np
+
+PLAUSIBLE_DELTA_AIC = 10.0
+MAX_MODELS = 3
 
 
 def coverage_check(best_fit, n, intervals, level=0.95, sims=200, rng=None):
@@ -31,3 +37,20 @@ def recommend(check, level=0.95, tolerance=0.015):
     if not ok:  # nothing keeps its promise: fall back to the best coverage and say so
         return max(check, key=lambda k: check[k]["coverage"]), False
     return min(ok, key=lambda k: ok[k]["median_width"]), True
+
+
+def plausible_models(fits):
+    best = fits[0].aic
+    return [f for f in fits if f.aic - best < PLAUSIBLE_DELTA_AIC][:MAX_MODELS]
+
+
+def robust_check(fits, n, intervals, level=0.95, sims=200, rng=None):
+    """coverage_check under each plausible model; summary = worst coverage, width under the best model."""
+    per_model = {f.family: coverage_check(f, n, intervals, level, sims, rng) for f in plausible_models(fits)}
+    best = fits[0].family
+    summary = {name: {"coverage": min(m[name]["coverage"] for m in per_model.values()),
+                      "worst_model": min(per_model, key=lambda fam: per_model[fam][name]["coverage"]),
+                      "median_width": per_model[best][name]["median_width"],
+                      "failures": sum(m[name]["failures"] for m in per_model.values())}
+               for name in intervals}
+    return summary, per_model

@@ -17,17 +17,23 @@ PYTHONPATH=src python demos/earthquakes.py      # USGS M6.5+ gaps -> reports/ear
 ## Pipeline (src/fitcheck)
 
 1. `families.py`: infer the kind of data (binary / count / positive / real), fit each family by MLE, rank by AIC.
-2. `intervals.py`: candidate intervals per kind (t, BCa bootstrap, model-based parametric bootstrap from the best
-   family; Wilson/Clopper-Pearson/Wald (clipped to [0, 1]) for proportions; Garwood exact for Poisson counts).
-3. `selfcheck.py`: simulate `sims` datasets of the same n from the best fit (true mean known), score coverage and
-   median width; `recommend` = narrowest with coverage >= level - 0.015, else best coverage flagged `keeps_promise: False`.
-4. `pipeline.analyze()` returns one JSON-able dict; `report.to_markdown` renders the plain-language report; `cli.py`.
+2. `intervals.py`: candidate intervals per kind (t, BCa bootstrap; Wilson/Clopper-Pearson/Wald (clipped to [0, 1]) for
+   proportions; Garwood exact for Poisson counts) plus `profile_likelihood_<best family>` from `profile.py`.
+3. `profile.py`: each family rewritten as (mean, nuisance); profile CI for the mean (inner Nelder-Mead over nuisance,
+   brentq for the edges; MLE of the mean = fitted dist mean by invariance). Boundary MLEs (0 events) are one-sided.
+4. `selfcheck.py`: simulate `sims` datasets of the same n from **every plausible family** (delta AIC < 10, max 3),
+   score coverage and median width; grade = worst coverage across those models (so a model-based interval can't pass
+   just by being checked against its own model); `recommend` = narrowest with grade >= level - 0.015, else best
+   grade flagged `keeps_promise: False`.
+5. `pipeline.analyze()` returns one JSON-able dict; `report.to_markdown` renders the plain-language report; `cli.py`.
 
 ## Key decisions
 
 - Self-contained (no import from stats-lab) so it can be published alone; stats-lab is where each method is justified.
 - The self-check assumes the best-fitting family is the truth and values are independent; the report says so.
 - Coverage from 200 sims has a standard error of about 1.5 points; the tolerance (0.015) is about one SE.
-- Model-based interval is a parametric percentile bootstrap (simple, general); it undercovers on small skewed samples
-  (88% at lognormal sigma 1.5, n=100). A profile-likelihood interval for the mean is the planned replacement (TODO).
+- The model-based interval is profile likelihood. It replaced a parametric percentile bootstrap, which undercovered on small
+  skewed samples (88% vs profile 94.5% at lognormal sigma 1.5, n=100) and cost 200 refits per interval.
+- For rare binary events the profile (likelihood-ratio) interval matched Clopper-Pearson's 98.3% coverage at 1/50
+  while being 20% narrower, so it can legitimately win the recommendation.
 - Docs for a general audience; executed walkthrough notebook to come (TODO).

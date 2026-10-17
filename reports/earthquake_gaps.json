@@ -49,37 +49,61 @@
       7.36556980579049,
       8.598846810811374
     ],
-    "model_based": [
-      7.376021842035201,
-      8.59763048333584
+    "profile_likelihood_gamma": [
+      7.320711213222878,
+      8.639440075780213
     ]
   },
   "self_check": {
-    "assumed_model": "gamma",
+    "models": [
+      "gamma"
+    ],
     "sims": 200,
     "results": {
       "t": {
-        "coverage": 0.965,
-        "median_width": 1.337493794497005,
+        "coverage": 0.96,
+        "worst_model": "gamma",
+        "median_width": 1.3016138705323037,
         "failures": 0
       },
       "bootstrap_bca": {
         "coverage": 0.955,
-        "median_width": 1.3288991077342547,
+        "worst_model": "gamma",
+        "median_width": 1.3030533577217334,
         "failures": 0
       },
-      "model_based": {
+      "profile_likelihood_gamma": {
         "coverage": 0.955,
-        "median_width": 1.2975748867613737,
+        "worst_model": "gamma",
+        "median_width": 1.3161664306101626,
         "failures": 0
+      }
+    },
+    "per_model": {
+      "gamma": {
+        "t": {
+          "coverage": 0.96,
+          "median_width": 1.3016138705323037,
+          "failures": 0
+        },
+        "bootstrap_bca": {
+          "coverage": 0.955,
+          "median_width": 1.3030533577217334,
+          "failures": 0
+        },
+        "profile_likelihood_gamma": {
+          "coverage": 0.955,
+          "median_width": 1.3161664306101626,
+          "failures": 0
+        }
       }
     }
   },
   "recommended": {
-    "interval": "model_based",
+    "interval": "t",
     "range": [
-      7.376021842035201,
-      8.59763048333584
+      7.340767132574903,
+      8.546643521013943
     ],
     "keeps_promise": true
   }

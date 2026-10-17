@@ -1,9 +1,9 @@
 """analyze(x): fit -> intervals on your data -> self-check -> recommendation, as one JSON-able dict."""
 import numpy as np
 
-from .families import FAMILIES, fit_all, infer_kind
+from .families import fit_all, infer_kind
 from .intervals import candidates
-from .selfcheck import coverage_check, recommend
+from .selfcheck import recommend, robust_check
 
 
 def analyze(x, kind=None, level=0.95, sims=200, seed=0):
@@ -15,10 +15,9 @@ def analyze(x, kind=None, level=0.95, sims=200, seed=0):
     rng = np.random.default_rng(seed)
     fits = fit_all(x, kind)
     best = fits[0]
-    fit_fn = FAMILIES[kind][best.family]
-    intervals = candidates(kind, fit_fn)
+    intervals = candidates(kind, best.family)
     on_data = {name: [float(v) for v in f(x, level, rng)] for name, f in intervals.items()}
-    check = coverage_check(best, len(x), intervals, level, sims, rng)
+    check, per_model = robust_check(fits, len(x), intervals, level, sims, rng)
     choice, keeps_promise = recommend(check, level)
     return {
         "n": int(len(x)), "kind": kind, "sample_mean": float(x.mean()),
@@ -26,6 +25,6 @@ def analyze(x, kind=None, level=0.95, sims=200, seed=0):
                   "params": {k: float(v) for k, v in f.params.items()}} for f in fits],
         "best_family": best.family,
         "intervals_on_your_data": on_data,
-        "self_check": {"assumed_model": best.family, "sims": sims, "results": check},
+        "self_check": {"models": list(per_model), "sims": sims, "results": check, "per_model": per_model},
         "recommended": {"interval": choice, "range": on_data[choice], "keeps_promise": keeps_promise},
     }
