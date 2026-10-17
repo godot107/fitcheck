@@ -11,16 +11,22 @@
 | exponential | 5649.0 | 180.1 |
 | lognormal | 5836.0 | 367.1 |
 
+## Are the values independent?
+
+**No.** Neighbouring values are correlated (lag-1 autocorrelation 0.20, Ljung-Box p = 7.4e-10). The 919 values carry roughly the information of 614 independent ones. The self-check below simulates data with the same dependence, and two dependence-aware intervals are added.
+
 ## Does each 95% interval keep its promise for data like this?
 
 Simulated 200 datasets of size 919 from each plausible model (gamma; AIC within 10 of the best), where the true mean is known, and counted how often each interval caught it. An interval is graded by its *worst* coverage, because we don't know which plausible model is true.
 
 | interval | on your data | coverage if gamma | typical width |
 |---|---|---|---|
-| t | 7.341 to 8.547 | 96.0% | 1.302 |
-| bootstrap_bca | 7.366 to 8.599 | 95.5% | 1.303 |
-| profile_likelihood_gamma | 7.321 to 8.639 | 95.5% | 1.316 |
+| t | 7.341 to 8.547 | 88.0% | 1.318 |
+| bootstrap_bca | 7.366 to 8.599 | 87.5% | 1.301 |
+| profile_likelihood_gamma | 7.321 to 8.639 | 89.0% | 1.322 |
+| block_bootstrap | 7.293 to 8.635 | 93.0% | 1.47 |
+| t_ar1_adjusted | 7.249 to 8.638 | 95.5% | 1.53 |
 
-**Recommended:** `t`, 7.341 to 8.547: the narrowest interval that kept its 95% promise.
+**Recommended:** `t_ar1_adjusted`, 7.249 to 8.638: the narrowest interval that kept its 95% promise.
 
-_Caveat: the self-check assumes one of the plausible families is right and that the values are independent. It measures sampling noise only, not data-collection or modelling choices._
+_Caveat: the self-check assumes one of the plausible families is right and that the dependence between neighbouring values is roughly first-order (AR(1)-like). It measures sampling noise only, not data-collection or modelling choices._

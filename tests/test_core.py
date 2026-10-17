@@ -92,3 +92,25 @@ def test_self_check_grades_by_worst_plausible_model():
         level, len(x) - 1, x.mean(), stats.sem(x))}, sims=50, rng=np.random.default_rng(0))
     assert len(per_model) >= 2
     assert summary["t"]["coverage"] == min(m["t"]["coverage"] for m in per_model.values())
+
+
+def test_dependence_check_flags_ar_data_and_not_iid():
+    from fitcheck import dependence
+
+    rng = np.random.default_rng(9)
+    assert not dependence.check(rng.gamma(2, 3, 300))["dependent"]
+    fit = next(f for f in fit_all(rng.gamma(2, 3, 2000), "positive") if f.family == "gamma")
+    dep = dependence.check(dependence.simulate_like(fit, 300, 0.6, rng))
+    assert dep["dependent"] and 0.45 < dep["lag1_autocorrelation"] < 0.75
+
+
+def test_dependent_data_add_dependence_aware_intervals_and_t_fails():
+    from fitcheck import dependence
+
+    rng = np.random.default_rng(10)
+    fit = next(f for f in fit_all(rng.gamma(2, 3, 2000), "positive") if f.family == "gamma")
+    r = analyze(dependence.simulate_like(fit, 200, 0.6, rng), sims=60, seed=0)
+    res = r["self_check"]["results"]
+    assert r["dependence"]["dependent"] and {"block_bootstrap", "t_ar1_adjusted"} <= set(res)
+    assert res["t"]["coverage"] < 0.85 and r["recommended"]["interval"] != "t"
+    assert not analyze(dependence.simulate_like(fit, 200, 0.6, rng), sims=5, ordered=False)["dependence"]["tested"]

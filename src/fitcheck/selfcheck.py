@@ -13,12 +13,14 @@ PLAUSIBLE_DELTA_AIC = 10.0
 MAX_MODELS = 3
 
 
-def coverage_check(best_fit, n, intervals, level=0.95, sims=200, rng=None):
+def coverage_check(best_fit, n, intervals, level=0.95, sims=200, rng=None, draw=None):
+    """draw(fit, n, rng) -> one simulated dataset; independent draws from the fit by default."""
     rng = rng or np.random.default_rng()
+    draw = draw or (lambda fit, n, rng: fit.dist.rvs(size=n, random_state=rng))
     truth = best_fit.mean
     rows = {name: {"hits": 0, "widths": [], "failures": 0} for name in intervals}
     for _ in range(sims):
-        x = best_fit.dist.rvs(size=n, random_state=rng)
+        x = draw(best_fit, n, rng)
         for name, interval in intervals.items():
             try:
                 lo, hi = interval(np.asarray(x), level, rng)
@@ -44,9 +46,9 @@ def plausible_models(fits):
     return [f for f in fits if f.aic - best < PLAUSIBLE_DELTA_AIC][:MAX_MODELS]
 
 
-def robust_check(fits, n, intervals, level=0.95, sims=200, rng=None):
+def robust_check(fits, n, intervals, level=0.95, sims=200, rng=None, draw=None):
     """coverage_check under each plausible model; summary = worst coverage, width under the best model."""
-    per_model = {f.family: coverage_check(f, n, intervals, level, sims, rng) for f in plausible_models(fits)}
+    per_model = {f.family: coverage_check(f, n, intervals, level, sims, rng, draw) for f in plausible_models(fits)}
     best = fits[0].family
     summary = {name: {"coverage": min(m[name]["coverage"] for m in per_model.values()),
                       "worst_model": min(per_model, key=lambda fam: per_model[fam][name]["coverage"]),

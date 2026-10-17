@@ -40,6 +40,15 @@
     }
   ],
   "best_family": "gamma",
+  "dependence": {
+    "tested": true,
+    "lags": 10,
+    "ljung_box_q": 63.64368429669523,
+    "p_value": 7.360432213111246e-10,
+    "lag1_autocorrelation": 0.19908895588293105,
+    "effective_n_ar1": 613.8303967628627,
+    "dependent": true
+  },
   "intervals_on_your_data": {
     "t": [
       7.340767132574903,
@@ -52,6 +61,14 @@
     "profile_likelihood_gamma": [
       7.320711213222878,
       8.639440075780213
+    ],
+    "block_bootstrap": [
+      7.292680149608446,
+      8.634758447538841
+    ],
+    "t_ar1_adjusted": [
+      7.249431973047303,
+      8.637978680541543
     ]
   },
   "self_check": {
@@ -61,49 +78,71 @@
     "sims": 200,
     "results": {
       "t": {
-        "coverage": 0.96,
+        "coverage": 0.88,
         "worst_model": "gamma",
-        "median_width": 1.3016138705323037,
+        "median_width": 1.3183401965525965,
         "failures": 0
       },
       "bootstrap_bca": {
-        "coverage": 0.955,
+        "coverage": 0.875,
         "worst_model": "gamma",
-        "median_width": 1.3030533577217334,
+        "median_width": 1.3014559899537987,
         "failures": 0
       },
       "profile_likelihood_gamma": {
+        "coverage": 0.89,
+        "worst_model": "gamma",
+        "median_width": 1.3224615550742218,
+        "failures": 0
+      },
+      "block_bootstrap": {
+        "coverage": 0.93,
+        "worst_model": "gamma",
+        "median_width": 1.4695802296379696,
+        "failures": 0
+      },
+      "t_ar1_adjusted": {
         "coverage": 0.955,
         "worst_model": "gamma",
-        "median_width": 1.3161664306101626,
+        "median_width": 1.5301863704562075,
         "failures": 0
       }
     },
     "per_model": {
       "gamma": {
         "t": {
-          "coverage": 0.96,
-          "median_width": 1.3016138705323037,
+          "coverage": 0.88,
+          "median_width": 1.3183401965525965,
           "failures": 0
         },
         "bootstrap_bca": {
-          "coverage": 0.955,
-          "median_width": 1.3030533577217334,
+          "coverage": 0.875,
+          "median_width": 1.3014559899537987,
           "failures": 0
         },
         "profile_likelihood_gamma": {
+          "coverage": 0.89,
+          "median_width": 1.3224615550742218,
+          "failures": 0
+        },
+        "block_bootstrap": {
+          "coverage": 0.93,
+          "median_width": 1.4695802296379696,
+          "failures": 0
+        },
+        "t_ar1_adjusted": {
           "coverage": 0.955,
-          "median_width": 1.3161664306101626,
+          "median_width": 1.5301863704562075,
           "failures": 0
         }
       }
     }
   },
   "recommended": {
-    "interval": "t",
+    "interval": "t_ar1_adjusted",
     "range": [
-      7.340767132574903,
-      8.546643521013943
+      7.249431973047303,
+      8.637978680541543
     ],
     "keeps_promise": true
   }

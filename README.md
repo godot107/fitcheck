@@ -13,17 +13,24 @@ rare-event data, the usual formulas can quietly deliver 65-85% instead. The comp
 2. **Interval:** it computes several 95% intervals for the average: the classic t interval, a bootstrap
    (resampling) interval, a *profile-likelihood* interval built from the fitted model, and for percentages the Wald,
    Wilson and Clopper-Pearson intervals.
-3. **Self-check:** it invents hundreds of datasets like yours from every distribution that fits about as well
+3. **Dependence check:** if the rows are in time order, it tests whether neighbouring values move together.
+   If so, each value carries less new information than it seems to, and intervals must be wider.
+4. **Self-check:** it invents hundreds of datasets like yours from every distribution that fits about as well
    as the best one, where the right answer is known, and counts how often each interval catches it. An
    interval is judged by its worst result, since we can't be sure which shape is the true one.
-4. **Recommend:** it picks the narrowest interval that kept its promise, or says plainly that none did.
+5. **Recommend:** it picks the narrowest interval that kept its promise, or says plainly that none did.
 
 ## Example: how long between big earthquakes?
 
 Gaps between the 920 magnitude-6.5+ earthquakes of 2005-2024 (USGS catalog): the average gap is 7.9 days.
 The best fit is a **gamma** distribution, far ahead of the exponential that "completely random arrivals"
-would produce, because aftershocks cluster. With 919 gaps every interval keeps its promise, and the
-recommended one is **7.3 to 8.5 days**. The full report is [`reports/earthquake_gaps.md`](reports/earthquake_gaps.md).
+would produce, because aftershocks cluster.
+
+The clustering also means **neighbouring gaps are correlated**: a short gap tends to follow a short gap. The 919
+gaps carry about as much information as 614 independent ones. When fitcheck simulates data with that same
+clustering, the usual intervals catch the true average only 88-89% of the time. An interval that allows for the
+correlation catches it 95.5% of the time, so the honest answer is **7.2 to 8.6 days**, about 15% wider. The full
+report is [`reports/earthquake_gaps.md`](reports/earthquake_gaps.md).
 
 On a small, skewed sample (100 values) the picture changes. The classic t interval catches the true
 average only 82.5% of the time and the bootstrap 89%. The profile-likelihood interval, which uses the fitted
@@ -38,6 +45,7 @@ fitcheck data.csv --column wait_minutes --out reports/wait.md
 
 ## Limits
 
-- The self-check assumes the best-fitting shape is right and the values are independent. Clustered data
-  (like the earthquakes) break independence. A dependence check is on the TODO list.
+- The self-check assumes one of the well-fitting shapes is right. When values are in time order it checks for
+  correlation between neighbours and, if found, simulates it as simple one-step (AR(1)-like) dependence. Longer-range
+  patterns (seasonality, trends) are not modelled. Use `--unordered` when row order means nothing.
 - It covers sampling noise only. It can't tell you if the data were collected badly.

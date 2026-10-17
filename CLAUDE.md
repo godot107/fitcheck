@@ -25,12 +25,17 @@ PYTHONPATH=src python demos/earthquakes.py      # USGS M6.5+ gaps -> reports/ear
    score coverage and median width; grade = worst coverage across those models (so a model-based interval can't pass
    just by being checked against its own model); `recommend` = narrowest with grade >= level - 0.015, else best
    grade flagged `keeps_promise: False`.
-5. `pipeline.analyze()` returns one JSON-able dict; `report.to_markdown` renders the plain-language report; `cli.py`.
+5. `dependence.py`: Ljung-Box on rank-normal scores (alpha 0.01; 1.3% false alarms on iid), lag-1 rho, AR(1) effective n.
+   If dependent: add `block_bootstrap` (circular, Politis-White AR(1) block length) and `t_ar1_adjusted`, and the
+   self-check draws via a Gaussian copula (fitted marginal + latent AR(1) with the observed rho). `--unordered` skips it.
+6. `pipeline.analyze()` returns one JSON-able dict; `report.to_markdown` renders the plain-language report; `cli.py`.
 
 ## Key decisions
 
 - Self-contained (no import from stats-lab) so it can be published alone; stats-lab is where each method is justified.
-- The self-check assumes the best-fitting family is the truth and values are independent; the report says so.
+- The self-check assumes a plausible family is the truth and at most AR(1)-like dependence; the report says so.
+- Earthquake gaps: rho 0.20, Ljung-Box p 7e-10, n_eff 614 of 919; t/BCa/profile drop to 88-89%, t_ar1 holds 95.5%.
+  On AR(1) rho 0.6, n=200: t 72%, block bootstrap 90%, t_ar1 94%.
 - Coverage from 200 sims has a standard error of about 1.5 points; the tolerance (0.015) is about one SE.
 - The model-based interval is profile likelihood. It replaced a parametric percentile bootstrap, which undercovered on small
   skewed samples (88% vs profile 94.5% at lognormal sigma 1.5, n=100) and cost 200 refits per interval.
